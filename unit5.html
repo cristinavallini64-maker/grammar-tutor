@@ -632,13 +632,116 @@ function contrFinale(val,ex){
   const after=(String(ex.q||'').split('___')[1]||'');
   return /^\s*(?:[.!?,;:'"’”—–-]|$|[A-Z])/.test(after);
 }
-function checkExercise(){
+/* --- REFUSI DI BATTITURA (dic 2026) ---------------------------------------
+   Se la grammatica è giusta, un errore di battitura non fa sbagliare la risposta:
+   la risposta vale come giusta, non torna nel recupero, e sotto compare
+   "Attenzione all'ortografia" con la parola corretta.
+   NON è un refuso (resta errore):
+   - scrivere un'altra parola grammaticale (has/had, was/were, in/on, who/which, a/an…);
+   - una forma verbale irregolare diversa (rode/ride, came/come, went/gone…) o
+     regolarizzata (gived per given);
+   - cambiare la desinenza (work/works, live/lived, play/playing, tall/taller);
+   - le negazioni senza apostrofo (dont, didnt): restano sbagliate come prima.
+   Tolleranza: 1 lettera (in più, in meno, sbagliata o due invertite); 2 nelle
+   parole da 8 lettere in su; al massimo un refuso ogni 4 parole della risposta.
+   Le varianti britanniche/americane (colour/color, realise/realize) valgono
+   senza segnalazione. */
+var _RF_GRAM=new Set(('a an the this that these those my your his her its our their mine yours hers ours theirs '+
+ 'i you he she it we they me him us them myself yourself himself herself itself ourselves themselves each other '+
+ 'am is are was were be been being has have had having do does did done doing will would shall should can could '+
+ 'may might must ought need not no yes '+
+ 'who whom whose which what where when why how that than then there here '+
+ 'some any much many few little more most less least lot lots enough all both either neither none every '+
+ 'in on at to of for from by with about into onto out up down off over under since ago during until till '+
+ 'before after while as if unless because so but and or nor though although yet still already just ever never also too very '+
+ 'such own other another one ones').split(' '));
+var _RF_IRR=new Set(('arise arose arisen awake awoke awoken be was were been bear bore born borne beat beaten become became '+
+ 'begin began begun bend bent bet bite bit bitten bleed bled blow blew blown break broke broken breed bred bring brought '+
+ 'build built burn burnt burned burst buy bought catch caught choose chose chosen come came cost creep crept cut deal dealt '+
+ 'dig dug do did done draw drew drawn dream dreamt drink drank drunk drive drove driven eat ate eaten fall fell fallen '+
+ 'feed fed feel felt fight fought find found flee fled fly flew flown forbid forbade forbidden forget forgot forgotten '+
+ 'forgive forgave forgiven freeze froze frozen get got gotten give gave given go went gone grind ground grow grew grown '+
+ 'hang hung have had hear heard hide hid hidden hit hold held hurt keep kept kneel knelt know knew known lay laid lead led '+
+ 'lean leant learn learnt leave left lend lent let lie lay lain light lit lose lost make made mean meant meet met pay paid '+
+ 'put quit read ride rode ridden ring rang rung rise rose risen run ran say said see saw seen seek sought sell sold send sent '+
+ 'set sew sewn shake shook shaken shine shone shoot shot show shown shrink shrank shrunk shut sing sang sung sink sank sunk '+
+ 'sit sat sleep slept slide slid smell smelt speak spoke spoken speed sped spell spelt spend spent spill spilt spin spun '+
+ 'spit spat split spoil spoilt spread spring sprang sprung stand stood steal stole stolen stick stuck sting stung stink '+
+ 'stank stunk strike struck swear swore sworn sweep swept swim swam swum swing swung take took taken teach taught tear tore '+
+ 'torn tell told think thought throw threw thrown understand understood wake woke woken wear wore worn weep wept win won '+
+ 'wind wound write wrote written').split(' '));
+function _rfDist(a,b){
+  const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;
+  const d=[];for(let i=0;i<=m;i++){d.push(new Array(n+1).fill(0));d[i][0]=i;}for(let j=0;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}
+  return d[m][n];
+}
+function _rfUK(w){return w.replace(/our/g,'or').replace(/is(e|ed|es|ing|ation)$/,'iz$1').replace(/ys(e|ed|es|ing)$/,'yz$1')
+  .replace(/([^aeiou])re$/,'$1er').replace(/ll(ed|ing|er)$/,'l$1').replace(/^grey/,'gray').replace(/ogue$/,'og').replace(/mme$/,'m');}
+/* 0 = uguale/variante, 1 = refuso tollerato, -1 = errore vero */
+function _rfWord(a,b){
+  if(a===b||_rfUK(a)===_rfUK(b))return 0;
+  if(!/^[a-z']+$/.test(a)||!/^[a-z']+$/.test(b)||b.length<2)return -1;
+  if(_RF_GRAM.has(a)||_RF_IRR.has(a))return -1;
+  if(_RF_IRR.has(b)&&/ed$/.test(a)&&!/ed$/.test(b))return -1;
+  const SUF=/^(s|es|d|ed|ing|r|er|st|est|n|en|ly|'s)$/;
+  if(a.startsWith(b)&&SUF.test(a.slice(b.length)))return -1;
+  if(b.startsWith(a)&&SUF.test(b.slice(a.length)))return -1;
+  return _rfDist(a,b)<=(b.length>=8?2:1)?1:-1;
+}
+function _rfToks(val){
+  const raw=String(val||'').trim().split(/\s+/).filter(Boolean);const map=[];const A=[];
+  raw.forEach((t,k)=>{const n=norm(t);(n?n.split(' '):[]).forEach(w=>{A.push(w);map.push(k);});});
+  return {raw,map,A};
+}
+function refusoFix(val,targets,ex){
+  if(!String(val||'').trim())return null;
+  const T=_rfToks(val);
+  if(T.A.join(' ')!==norm(val))return null;
+  /* anche il caso in cui lo studente riscrive la parte di frase data prima dello spazio */
+  let pre='';const q=String((ex&&ex.q)||'');const k=q.lastIndexOf('___');
+  if(k>=0)pre=norm(q.slice(0,k).split(/<br\s*\/?>|→/i).pop().replace(/<[^>]*>/g,''));
+  const cands=[];(targets||[]).forEach(t=>{cands.push({t:norm(t),kp:0});if(pre)cands.push({t:pre+' '+norm(t),kp:pre.split(' ').length});});
+  let best=null;
+  for(const c of cands){
+    const B=c.t.split(' ');if(B.length!==T.A.length)continue;
+    let bad=false,pairs=[],fix={};
+    for(let i=0;i<B.length&&!bad;i++){
+      const r=_rfWord(T.A[i],B[i]);
+      if(r<0)bad=true;
+      else if(r>0){
+        const ri=T.map[i];
+        if(T.map.filter(x=>x===ri).length!==1){bad=true;break;}
+        if(i>=c.kp){const _ty=T.raw[ri].replace(/^[^A-Za-z']+|[^A-Za-z']+$/g,'');pairs.push([_ty,/^[A-Z]/.test(_ty)?B[i].charAt(0).toUpperCase()+B[i].slice(1):B[i]]);}
+        fix[ri]=B[i];
+      }
+      else if(T.A[i]!==B[i])fix[T.map[i]]=B[i];
+    }
+    if(bad||!pairs.length&&!Object.keys(fix).length)continue;
+    if(pairs.length>Math.max(1,Math.ceil((B.length-c.kp)/4)))continue;
+    let raw=T.raw.map((t,ri)=>{if(fix[ri]===undefined)return t;const m=t.match(/^([^A-Za-z']*)(.*?)([^A-Za-z']*)$/);
+      let w=fix[ri];if(/^[A-Z]/.test(m[2]))w=w.charAt(0).toUpperCase()+w.slice(1);return m[1]+w+m[3];});
+    if(c.kp){let n=0,cut=-1;for(let ri=0;ri<raw.length;ri++){n+=T.map.filter(x=>x===ri).length;if(n===c.kp){cut=ri+1;break;}if(n>c.kp)break;}
+      if(cut<0)continue;raw=raw.slice(cut);}
+    if(!best||pairs.length<best.pairs.length)best={val:raw.join(' '),pairs};
+  }
+  return best;
+}
+function refusoNota(pairs){
+  if(!pairs||!pairs.length)return '';
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  return '<div style="margin-top:8px;padding:7px 12px;border-radius:8px;background:rgba(255,200,0,.16);border:1px solid rgba(255,200,0,.45);font-size:.92em;font-weight:600">'+
+    '✏️ Attenzione all’ortografia: '+pairs.map(p=>'<s>'+esc(p[0])+'</s> → <b>'+esc(p[1])+'</b>').join(' · ')+'</div>';
+}
+function checkExercise(){var _rfg=[];
   if(exChecked)return;exChecked=true;
   const ex=exQueue[exIdx];let correct=false;
   const card=document.getElementById('exCard');const fb=document.getElementById('feedbackMsg');
   if(ex.type==='fill'||ex.type==='errorcorrect'){
-    const val=document.getElementById('fillInput').value;
-    const accepted=(ex.accept||[ex.a]).map(norm);correct=accepted.includes(norm(val));if(correct&&contrFinale(val,ex)){correct=false;setTimeout(()=>{const _f=document.getElementById('feedbackMsg');if(_f)_f.innerHTML='\u2717 In fondo alla risposta non si usa la forma contratta (I am, non I\'m). Risposta corretta: <strong>'+ex.a+'</strong>';},0);}
+    let val=document.getElementById('fillInput').value;
+    const accepted=(ex.accept||[ex.a]).map(norm);{const _r=accepted.includes(norm(val))?null:refusoFix(val,ex.accept||[ex.a],ex);if(_r){val=_r.val;_rfg=_rfg.concat(_r.pairs);}}correct=accepted.includes(norm(val));if(correct&&contrFinale(val,ex)){correct=false;setTimeout(()=>{const _f=document.getElementById('feedbackMsg');if(_f)_f.innerHTML='\u2717 In fondo alla risposta non si usa la forma contratta (I am, non I\'m). Risposta corretta: <strong>'+ex.a+'</strong>';},0);}
     const inp=document.getElementById('fillInput');inp.classList.add(correct?'correct':'wrong');inp.disabled=true;
     fb.className='feedback-msg '+(correct?'ok':'err');fb.innerHTML=correct?'\u2713 Corretto!':'\u2717 Risposta corretta: <strong>'+ex.a+'</strong>';
   } else if(ex.type==='mc'){
@@ -656,7 +759,7 @@ function checkExercise(){
     ex.sentences.forEach((s,i)=>{
       const inp=document.getElementById(`wb${i}`);if(!inp)return;
       const accepted=(s.accept||[s.a]).map(norm);
-      const ok=accepted.includes(norm(inp.value));
+      let _gv=inp.value;if(!accepted.includes(norm(_gv))){const _r=refusoFix(_gv,accepted,null);if(_r&&accepted.includes(norm(_r.val))){_gv=_r.val;_rfg=_rfg.concat(_r.pairs);}}const ok=accepted.includes(norm(_gv));
       inp.classList.add(ok?'correct':'wrong');inp.disabled=true;
       if(!ok)allCorrect=false;
     });
@@ -668,7 +771,7 @@ function checkExercise(){
     const area=document.getElementById('answerArea');area.classList.add(correct?'correct':'wrong');
     fb.className='feedback-msg '+(correct?'ok':'err');fb.innerHTML=correct?'\u2713 Corretto!':'\u2717 Risposta corretta: <strong>'+ex.answer+'</strong>';
   }
-  if(correct){okCount++;if(card){card.classList.add('flash-correct');setTimeout(()=>card.classList.remove('flash-correct'),500);}burstAt(card,'#00ff88');}
+  if(correct&&_rfg.length){const _fbr=document.getElementById('feedbackMsg');if(_fbr)_fbr.innerHTML+=refusoNota(_rfg);}if(correct){okCount++;if(card){card.classList.add('flash-correct');setTimeout(()=>card.classList.remove('flash-correct'),500);}burstAt(card,'#00ff88');}
   else{badCount++;retryQueue.push(ex);if(!isRetry)recordError(ex._key);if(card){card.classList.add('flash-wrong');setTimeout(()=>card.classList.remove('flash-wrong'),400);}}
   document.getElementById('hudOk').innerHTML=`\u2713 ${okCount}`;document.getElementById('hudBad').innerHTML=`\u2717 ${badCount}`;
   document.getElementById('checkBtn').style.display='none';document.getElementById('nextBtn').style.display='inline-block';
