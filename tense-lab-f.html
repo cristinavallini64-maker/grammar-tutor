@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tense Lab · The Foundations</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;900&family=JetBrains+Mono:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ac: #FF0000; --bg: #0d0d0d; --p1: #171717; --p2: #202020; --line: #333; --tx: #f2f2f2; --dim: #a8a8a8; --ok: #5fe08a; --no: #ff6b6b; --warn: #ffd166; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--tx); font-family: 'Nunito', sans-serif; line-height: 1.45; min-height: 100vh; }
+  .hidden { display: none !important; }
+  .top { background: var(--ac); color: #000; padding: 18px 20px; }
+  .top .in { max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .top h1 { font-family: 'Bebas Neue', sans-serif; font-size: 2.3rem; letter-spacing: 4px; line-height: 1; }
+  .top .sub { font-weight: 900; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; }
+  .top .sp { flex: 1; }
+  .tbtn { background: #000; color: var(--ac); border: none; border-radius: 18px; padding: 7px 15px; font-family: inherit; font-weight: 900; font-size: 0.78rem; text-transform: uppercase; cursor: pointer; text-decoration: none; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 22px 16px 60px; }
+  .lead { color: var(--dim); font-weight: 700; margin-bottom: 18px; }
+  .lead b { color: var(--tx); }
+  h2 { font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px; font-size: 1.5rem; color: var(--ac); margin: 26px 0 10px; }
+  .btn { background: var(--ac); color: #000; border: none; border-radius: 22px; padding: 10px 22px; font-family: inherit; font-weight: 900; font-size: 0.9rem; text-transform: uppercase; cursor: pointer; }
+  .btn:disabled { opacity: 0.35; cursor: default; }
+  .btn.ghost { background: transparent; color: var(--tx); border: 2px solid #444; }
+  .btn.sm { padding: 6px 14px; font-size: 0.74rem; }
+
+  /* banco di lavoro: allenamento misto */
+  .mixbar { background: var(--p1); border: 1px dashed var(--ac); border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .mixbar .t { flex: 1; min-width: 220px; font-weight: 700; color: var(--dim); font-size: 0.92rem; }
+  .mixbar .t b { color: var(--tx); }
+  .link { background: none; border: none; color: var(--ac); font-family: inherit; font-weight: 900; cursor: pointer; font-size: 0.82rem; text-decoration: underline; }
+
+  /* tessere dei tempi */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  .tile { background: var(--p1); border: 1px solid var(--line); border-top: 4px solid var(--ac); border-radius: 12px; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+  .tile.sel { background: #222; border-color: var(--ac); }
+  .tile .hd { display: flex; align-items: flex-start; gap: 10px; }
+  .tile .nm { font-family: 'Bebas Neue', sans-serif; font-size: 1.45rem; letter-spacing: 1.5px; line-height: 1.05; flex: 1; }
+  .tile .itl { color: var(--dim); font-size: 0.84rem; font-weight: 700; min-height: 2.4em; }
+  .tile .ft { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+  .tile .best { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.85rem; color: var(--dim); }
+  .tile .best.ok { color: var(--ok); }
+  .chk { width: 26px; height: 26px; border-radius: 7px; border: 2px solid #555; background: #000; cursor: pointer; flex-shrink: 0; color: #000; font-weight: 900; font-size: 1rem; line-height: 1; }
+  .tile.sel .chk { background: var(--ac); border-color: var(--ac); }
+  .tile.soon { opacity: 0.45; border-top-color: #555; }
+  .tile.weak { border-top-color: var(--warn); }
+  .lvtag { font-size: 0.62rem; font-weight: 900; background: #333; color: #ddd; border-radius: 5px; padding: 1px 6px; letter-spacing: 1px; }
+
+  /* schema del tempo */
+  .scheme { background: var(--p1); border-radius: 14px; padding: 6px 16px 14px; border: 1px solid var(--line); }
+  .frow { display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid #2a2a2a; align-items: start; }
+  .frow:last-child { border-bottom: none; }
+  .sign { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.3rem; color: #000; }
+  .sign.aff { background: var(--ok); } .sign.neg { background: var(--no); } .sign.q { background: var(--warn); }
+  .frow .fm { font-weight: 900; }
+  .frow .ex { font-family: 'JetBrains Mono', monospace; color: var(--ac); font-size: 0.93rem; margin-top: 3px; }
+  .notes { margin-top: 12px; }
+  .notes li { margin: 0 0 7px 20px; color: #ddd; }
+
+  /* esercizio */
+  .hud { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .dots { flex: 1; display: flex; gap: 4px; }
+  .dots i { flex: 1; height: 8px; border-radius: 4px; background: #2c2c2c; }
+  .dots i.ok { background: var(--ok); } .dots i.no { background: var(--no); } .dots i.cur { background: var(--ac); }
+  .count { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.85rem; color: var(--dim); }
+  .bench { background: var(--p1); border: 1px solid var(--line); border-radius: 16px; padding: 22px 20px; }
+  .bench .tname { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; letter-spacing: 2px; line-height: 1.05; color: var(--ac); }
+  .bench .tit { color: var(--dim); font-weight: 700; font-size: 0.9rem; margin-top: 2px; min-height: 1.3em; }
+  .ask { display: flex; align-items: center; gap: 14px; margin: 18px 0 14px; flex-wrap: wrap; }
+  .ask .formlab { font-weight: 900; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; }
+  .track { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.7rem; background: #000; border: 1px solid #3a3a3a; border-radius: 12px; padding: 14px 18px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .track .sl { color: #666; }
+  .track .vit { font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--dim); }
+  .inp { width: 100%; margin-top: 14px; background: #000; color: #fff; border: 2px solid #444; border-radius: 12px; padding: 14px 16px; font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; font-weight: 500; }
+  .inp:focus { outline: none; border-color: var(--ac); }
+  .inp.ok { border-color: var(--ok); color: var(--ok); } .inp.no { border-color: var(--no); color: var(--no); }
+  .fb { min-height: 58px; margin-top: 12px; font-weight: 700; }
+  .fb .right { font-family: 'JetBrains Mono', monospace; color: var(--ok); font-weight: 800; font-size: 1.1rem; }
+  .fb .also { color: var(--dim); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; }
+  .fb .why { color: var(--warn); margin-top: 4px; }
+  .fb .good { color: var(--ok); font-weight: 900; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .retry { background: #2a2110; border: 1px solid var(--warn); color: var(--warn); border-radius: 10px; padding: 8px 12px; font-weight: 900; margin-bottom: 12px; font-size: 0.88rem; }
+
+  /* risultato */
+  .res { background: var(--p1); border: 1px solid var(--line); border-radius: 16px; padding: 24px 20px; text-align: center; }
+  .res .pct { font-family: 'Bebas Neue', sans-serif; font-size: 5rem; line-height: 1; }
+  .res .pct.ok { color: var(--ok); } .res .pct.no { color: var(--no); }
+  .res .lab { font-weight: 900; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+  .wl { text-align: left; margin-top: 18px; }
+  .wl .w { border-top: 1px solid #2c2c2c; padding: 9px 0; }
+  .wl .w .q { color: var(--dim); font-size: 0.82rem; font-weight: 900; text-transform: uppercase; }
+  .wl .w .y { font-family: 'JetBrains Mono', monospace; color: var(--no); text-decoration: line-through; }
+  .wl .w .c { font-family: 'JetBrains Mono', monospace; color: var(--ok); font-weight: 800; }
+  .foot { color: #666; font-size: 0.8rem; margin-top: 30px; text-align: center; }
+  @media (max-width: 560px) { .top h1 { font-size: 1.8rem; } .track { font-size: 1.25rem; } .bench .tname { font-size: 1.7rem; } .inp { font-size: 1.05rem; } }
+</style>
+<script src="https://cristinavallini64-maker.github.io/grammar-tutor/tracker.js"></script>
+</head>
+<body>
+<div class="top"><div class="in">
+  <div><h1>TENSE LAB</h1><div class="sub">The Foundations · costruisci i tempi verbali</div></div>
+  <div class="sp"></div>
+  <button class="tbtn" id="btnIt" onclick="toggleIt()">Nascondi l'italiano</button>
+  <button class="tbtn hidden" id="btnHome" onclick="goHome()">← Tutti i tempi</button>
+  <a class="tbtn" href="javascript:window.close()">✕ Chiudi</a>
+</div></div>
+
+<div class="wrap">
+  <!-- ============ TUTTI I TEMPI ============ -->
+  <div id="home">
+    <p class="lead">Ti dico <b>il tempo</b>, <b>la forma</b> (affermativa, negativa, domanda), <b>il soggetto</b> e <b>il verbo</b>: tu scrivi la forma completa. Esempio: <b>Present continuous · negativa · she / work</b> → <b>she isn't working</b>. Vanno bene sia le forme contratte sia quelle estese. Tutti i tempi sono aperti: scegli quelli che hai già fatto.</p>
+    <div class="mixbar">
+      <div class="t"><b>Allenamento misto.</b> Spunta la casella dei tempi che hai già studiato e allenati su tutti insieme. <button class="link" onclick="selAll(true)">tutti</button> · <button class="link" onclick="selAll(false)">nessuno</button></div>
+      <button class="btn" id="btnMix" onclick="startMix()">▶ Allenati sui tempi scelti</button>
+    </div>
+    <h2>I tempi · forma attiva</h2>
+    <div class="grid" id="grid"></div>
+    <div id="passBlock" class="hidden">
+      <h2>I tempi · forma passiva</h2>
+      <div class="grid"><div class="tile soon"><div class="hd"><div class="nm">Passive</div></div><div class="itl">Tutti i tempi alla forma passiva: in arrivo.</div></div></div>
+    </div>
+    <div class="foot">I risultati restano salvati su questo dispositivo.</div>
+  </div>
+
+  <!-- ============ SCHEMA DI UN TEMPO ============ -->
+  <div id="study" class="hidden">
+    <h2 id="stName" style="margin-top:0;font-size:2.2rem"></h2>
+    <p class="lead" id="stIt"></p>
+    <div class="scheme" id="stScheme"></div>
+    <h2>Attenzione a…</h2>
+    <ul class="notes" id="stNotes"></ul>
+    <div class="row" style="margin-top:18px"><button class="btn" onclick="startOne(curT)">▶ Allenati</button><button class="btn ghost" onclick="goHome()">← Tutti i tempi</button></div>
+  </div>
+
+  <!-- ============ ESERCIZIO ============ -->
+  <div id="play" class="hidden">
+    <div class="hud"><div class="dots" id="dots"></div><div class="count" id="count"></div></div>
+    <div class="retry hidden" id="retry"></div>
+    <div class="bench">
+      <div class="tname" id="pT"></div>
+      <div class="tit" id="pTit"></div>
+      <div class="ask"><div class="sign" id="pSign"></div><div class="formlab" id="pForm"></div></div>
+      <div class="track"><span id="pS"></span><span class="sl">/</span><span id="pV"></span><span class="vit" id="pVit"></span></div>
+      <input class="inp" id="inp" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="scrivi la forma completa…" onkeydown="if(event.key==='Enter'){event.preventDefault();enter();}">
+      <div class="fb" id="fb"></div>
+      <div class="row"><button class="btn" id="btnGo" onclick="enter()">Controlla</button><button class="btn ghost sm" id="btnScheme" onclick="peek()">Rivedi lo schema</button></div>
+      <div class="scheme hidden" id="peek" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- ============ RISULTATO ============ -->
+  <div id="result" class="hidden"></div>
+</div>
+
+<script>
+/* ==========================================================================
+   TENSE LAB · motore (nessuna IA: le forme le costruisce e le controlla il programma)
+   ========================================================================== */
+
+/* ---- VERBI: base | italiano | past | past participle | opzioni
+   opzioni: s = verbo di stato (niente tempi continui) · it = va bene con "it" · soloit = solo con "it"
+   Le forme regolari (-s, -ing, -ed) le calcola il programma con le regole di ortografia. ---- */
+const V_REG = `work|lavorare|it  play|giocare  watch|guardare  wash|lavare  finish|finire|it  fix|riparare  miss|perdere (un mezzo)  pass|superare (un esame)
+relax|rilassarsi  mix|mescolare  push|spingere  brush|spazzolare  touch|toccare  reach|raggiungere  guess|indovinare  cross|attraversare  discuss|discutere
+study|studiare  carry|portare  try|provare  cry|piangere  tidy|riordinare  worry|preoccuparsi  copy|copiare  hurry|affrettarsi  reply|rispondere  apply|fare domanda  marry|sposare  dry|asciugare|it
+stay|restare  enjoy|godersi  pray|pregare  delay|ritardare  destroy|distruggere  annoy|infastidire
+live|vivere  dance|ballare  use|usare  arrive|arrivare|it  close|chiudere|it  bake|cuocere al forno  hope|sperare|s  save|risparmiare  smile|sorridere  decide|decidere  phone|telefonare  move|muoversi|it  change|cambiare|it  invite|invitare  practise|esercitarsi  share|condividere  taste|assaggiare  argue|litigare  complete|completare  promise|promettere  escape|scappare  explore|esplorare  improve|migliorare|it  describe|descrivere  receive|ricevere
+agree|essere d'accordo|s  lie|mentire  tie|legare
+stop|fermarsi|it  plan|programmare  shop|fare acquisti  chat|chiacchierare  drop|far cadere  travel|viaggiare  prefer|preferire|s  jog|fare jogging  hug|abbracciare  clap|applaudire  skip|saltare  swap|scambiare  grab|afferrare  trip|inciampare  nod|annuire  permit|permettere  admit|ammettere  refer|riferirsi  regret|pentirsi  cancel|annullare  occur|accadere|soloit  step|fare un passo  tap|picchiettare  slip|scivolare  wrap|incartare  knit|lavorare a maglia  control|controllare  equip|attrezzare
+open|aprire|it  visit|visitare  listen|ascoltare  happen|succedere|soloit  answer|rispondere  offer|offrire  enter|entrare  develop|sviluppare  remember|ricordare|s  order|ordinare  borrow|prendere in prestito  follow|seguire  repair|riparare  explain|spiegare  clean|pulire  wait|aspettare  cook|cucinare  look|guardare  need|aver bisogno|s  rain|piovere|soloit  snow|nevicare|soloit  train|allenarsi  repeat|ripetere  complain|lamentarsi  join|unirsi  shout|urlare  show*|mostrare
+walk|camminare  talk|parlare  help|aiutare  ask|chiedere  call|chiamare  start|iniziare|it  want|volere|s  like|piacere|s  love|amare|s  hate|odiare|s  believe|credere|s  belong|appartenere|s  own|possedere|s  seem|sembrare|s  climb|arrampicarsi  paint|dipingere  laugh|ridere  jump|saltare  collect|collezionare  download|scaricare  test|collaudare  connect|collegare  install|installare  measure|misurare  design|progettare  check|controllare  print|stampare  switch|commutare  reduce|ridurre  produce|produrre  store|immagazzinare`;
+
+const V_IRR = `be|essere|was/were|been|it  have|avere|had|had  do|fare|did|done  go|andare|went|gone  make|fare, fabbricare|made|made  take|prendere|took|taken  come|venire|came|come
+see|vedere|saw|seen  write|scrivere|wrote|written  eat|mangiare|ate|eaten  drink|bere|drank|drunk  buy|comprare|bought|bought  get|ottenere|got|got  give|dare|gave|given
+run|correre|ran|run  swim|nuotare|swam|swum  sit|sedersi|sat|sat  read|leggere|read|read  speak|parlare|spoke|spoken  drive|guidare|drove|driven  begin|cominciare|began|begun|it
+leave|partire|left|left  meet|incontrare|met|met  find|trovare|found|found  tell|raccontare|told|told  know|sapere|knew|known|s  think|pensare|thought|thought  sleep|dormire|slept|slept
+bring|portare|brought|brought  wear|indossare|wore|worn  break|rompere|broke|broken|it  choose|scegliere|chose|chosen  forget|dimenticare|forgot|forgotten  fly|volare|flew|flown
+teach|insegnare|taught|taught  win|vincere|won|won  lose|perdere|lost|lost  put|mettere|put|put  cut|tagliare|cut|cut  pay|pagare|paid|paid  say|dire|said|said
+sell|vendere|sold|sold  send|mandare|sent|sent  spend|spendere|spent|spent  build|costruire|built|built  catch|prendere al volo|caught|caught  feel|sentirsi|felt|felt
+keep|tenere|kept|kept  hear|sentire|heard|heard|s  hold|tenere in mano|held|held  stand|stare in piedi|stood|stood  understand|capire|understood|understood|s
+fall|cadere|fell|fallen|it  grow|crescere|grew|grown|it  draw|disegnare|drew|drawn  throw|lanciare|threw|thrown  ride|andare in bici|rode|ridden  rise|sorgere|rose|risen|it
+sing|cantare|sang|sung  ring|suonare|rang|rung|it  wake|svegliarsi|woke|woken  hide|nascondere|hid|hidden  bite|mordere|bit|bitten
+shut|chiudere|shut|shut  hit|colpire|hit|hit  hurt|far male|hurt|hurt|it  let|lasciare|let|let  set|impostare|set|set  cost|costare|cost|cost|soloit s
+lend|prestare|lent|lent  feed|dar da mangiare|fed|fed  fight|combattere|fought|fought  lead|guidare, condurre|led|led  mean|significare|meant|meant|s  shine|splendere|shone|shone|it
+freeze|congelare|froze|frozen|it  shake|agitare|shook|shaken  sink|affondare|sank|sunk|it  blow|soffiare|blew|blown|it  dig|scavare|dug|dug  spin|girare|spun|spun|it
+learn|imparare|learnt/learned|learnt/learned  dream|sognare|dreamt/dreamed|dreamt/dreamed  burn|bruciare|burnt/burned|burnt/burned|it  become|diventare|became|become|it`;
+
+/* raddoppiano la consonante finale (accento sull'ultima sillaba, o -l in inglese britannico) */
+const DOPPIA = new Set(`stop plan shop chat drop travel prefer jog hug clap skip swap grab trip nod permit admit refer regret cancel occur step tap slip wrap knit control equip
+run swim sit get begin forget win put cut shut hit let set dig spin`.split(/\s+/));
+/* con -l si accetta anche la grafia americana */
+const DOPPIA_L = new Set(['travel', 'cancel']);
+
+const VERBS = [];
+(function () {
+  V_REG.split(/\s{2,}|\n/).map(x => x.trim()).filter(Boolean).forEach(x => {
+    const p = x.split('|'); let base = p[0], pp = null;
+    if (base.endsWith('*')) { base = base.slice(0, -1); pp = 'shown/showed'; }        // show · showed · shown
+    VERBS.push({ base, it: p[1], reg: true, ppx: pp, opt: p[2] || '' });
+  });
+  V_IRR.split(/\s{2,}|\n/).map(x => x.trim()).filter(Boolean).forEach(x => {
+    const p = x.split('|');
+    VERBS.push({ base: p[0], it: p[1], past: p[2], pp: p[3], reg: false, opt: p[4] || '' });
+  });
+})();
+
+const VOC = 'aeiou';
+const isC = ch => !!ch && VOC.indexOf(ch) < 0;
+
+/* ---- ORTOGRAFIA ---- */
+function s3(b) {                                  // terza persona singolare
+  if (b === 'have') return 'has';
+  if (/(s|sh|ch|x|z|o)$/.test(b)) return b + 'es';
+  if (/y$/.test(b) && isC(b[b.length - 2])) return b.slice(0, -1) + 'ies';
+  return b + 's';
+}
+function ing(b) {                                 // forma in -ing (può avere due grafie: array)
+  if (b === 'be') return ['being'];
+  if (/ie$/.test(b)) return [b.slice(0, -2) + 'ying'];
+  if (/e$/.test(b) && !/(ee|ye|oe)$/.test(b)) return [b.slice(0, -1) + 'ing'];
+  if (DOPPIA.has(b)) { const d = b + b[b.length - 1] + 'ing'; return DOPPIA_L.has(b) ? [d, b + 'ing'] : [d]; }
+  return [b + 'ing'];
+}
+function ed(b) {                                  // -ed dei regolari (può avere due grafie)
+  if (/e$/.test(b)) return [b + 'd'];
+  if (/y$/.test(b) && isC(b[b.length - 2])) return [b.slice(0, -1) + 'ied'];
+  if (DOPPIA.has(b)) { const d = b + b[b.length - 1] + 'ed'; return DOPPIA_L.has(b) ? [d, b + 'ed'] : [d]; }
+  return [b + 'ed'];
+}
+const pastOf = v => v.reg ? ed(v.base) : v.past.split('/');
+const ppOf = v => v.reg ? (v.ppx ? v.ppx.split('/') : ed(v.base)) : v.pp.split('/');
+
+/* che cosa rende "difficile" un verbo: serve per far uscire tutte le difficoltà */
+function tags(v) {
+  const b = v.base, t = [];
+  if (b === 'be') t.push('be'); if (b === 'have') t.push('have'); if (b === 'do' || b === 'go') t.push('dogo');
+  if (/(s|sh|ch|x|z|o)$/.test(b)) t.push('es');
+  if (/y$/.test(b)) t.push(isC(b[b.length - 2]) ? 'ies' : 'vy');
+  if (/ie$/.test(b)) t.push('ie'); else if (/e$/.test(b) && !/(ee|ye|oe)$/.test(b)) t.push('e'); else if (/ee$/.test(b)) t.push('ee');
+  if (DOPPIA.has(b)) t.push('dbl');
+  else if (/[aeiou][bdglmnprt]$/.test(b) && !/[aeiou]{2}[bdglmnprt]$/.test(b) && b.length >= 4) t.push("nodbl");   // open, visit, listen…
+  if (!v.reg) { t.push('irr'); if (v.past === v.pp) t.push(v.past === b ? 'aaa' : 'abb'); else t.push('abc'); }
+  if (!t.length) t.push('reg');
+  return t;
+}
+VERBS.forEach(v => { v.tags = tags(v); v.stato = /\bs\b/.test(v.opt); v.it_ok = /it/.test(v.opt); v.soloit = /soloit/.test(v.opt); });
+
+/* ---- SOGGETTI ---- p: 1s (I) · 2 (you) · 3s · pl ---- */
+const SUBJ = [
+  { t: 'I', p: '1s', pro: 1 }, { t: 'you', p: '2', pro: 1 }, { t: 'he', p: '3s', pro: 1 }, { t: 'she', p: '3s', pro: 1 }, { t: 'we', p: 'pl', pro: 1 }, { t: 'they', p: 'pl', pro: 1 },
+  { t: 'it', p: '3s', pro: 1, it: 1 },
+  { t: 'my brother', p: '3s' }, { t: 'Anna', p: '3s' }, { t: 'our teacher', p: '3s' }, { t: 'the engineer', p: '3s' }, { t: 'your sister', p: '3s' }, { t: 'Mr Rossi', p: '3s' },
+  { t: 'my parents', p: 'pl' }, { t: 'the students', p: 'pl' }, { t: 'Tom and Sara', p: 'pl' }, { t: 'the children', p: 'pl' }, { t: 'my friends', p: 'pl' }, { t: 'people', p: 'pl' },
+  { t: 'my friend and I', p: 'pl' }, { t: 'everybody', p: '3s', noneg: 1 }, { t: 'the technicians', p: 'pl' }
+];
+
+const BE_PRES = { '1s': 'am', '2': 'are', '3s': 'is', pl: 'are' };
+const BE_PAST = { '1s': 'was', '2': 'were', '3s': 'was', pl: 'were' };
+const NT = { is: "isn't", are: "aren't", was: "wasn't", were: "weren't", do: "don't", does: "doesn't", did: "didn't", have: "haven't", has: "hasn't", had: "hadn't", will: "won't", would: "wouldn't" };
+const CONTR = { am: "'m", is: "'s", are: "'re", have: "'ve", has: "'s", had: "'d", will: "'ll", would: "'d" };
+
+/* ---- TEMPI ----
+   Ogni tempo dice quale ausiliare usa e che cosa viene dopo. "semplice" = l'affermativa non ha ausiliare. */
+const TENSES = {
+  ps: { name: 'Present simple', it: 'faccio · (di solito, sempre, ogni giorno)', lv: 'F',
+    formula: ['soggetto + verbo (+ -s / -es alla terza persona)', "soggetto + don't / doesn't + forma base", 'Do / Does + soggetto + forma base ?'],
+    note: ['Terza persona (he, she, it): -s. Dopo -s, -sh, -ch, -x, -o si aggiunge -es: watches, goes, fixes.', 'Consonante + y → -ies: studies, carries. Vocale + y → solo -s: plays, enjoys.', "Dopo don't / doesn't / do / does il verbo torna alla forma base: she doesn't work (non «works»).", "be non usa do: I am, he is, they are · he isn't · Is he…?  ·  have → has."],
+    build: (v, s) => v.base === 'be' ? { aux: BE_PRES[s.p], rest: [''] } : { simple: s.p === '3s' ? [s3(v.base)] : [v.base], aux: s.p === '3s' ? 'does' : 'do', rest: [v.base] } },
+  pc: { name: 'Present continuous', it: 'sto facendo · (adesso, in questo periodo)', lv: 'F', cont: 1,
+    formula: ['soggetto + am / is / are + verbo in -ing', "soggetto + am not / isn't / aren't + verbo in -ing", 'Am / Is / Are + soggetto + verbo in -ing ?'],
+    note: ['Verbo che finisce in -e: la -e cade → making, writing, dancing (ma see → seeing).', 'Una vocale + una consonante, con accento alla fine: la consonante raddoppia → stopping, running, beginning, travelling.', 'Non raddoppiano: opening, visiting, listening (accento all\'inizio) · raining, cleaning (due vocali) · fixing, playing.', '-ie → -ying: lie → lying, die → dying.'],
+    build: (v, s) => ({ aux: BE_PRES[s.p], rest: ing(v.base) }) },
+  past: { name: 'Past simple', it: 'ho fatto / feci · (ieri, nel 2020, due giorni fa)', lv: 'F',
+    formula: ['soggetto + verbo al passato (-ed o forma irregolare)', "soggetto + didn't + forma base", 'Did + soggetto + forma base ?'],
+    note: ['Regolari: -ed. Con -e finale solo -d: lived, danced. Consonante + y → -ied: studied, tried (ma played, stayed).', 'Raddoppio come per -ing: stopped, planned, travelled, preferred. Non raddoppiano: opened, visited, rained, fixed.', "Dopo didn't / did il verbo torna alla forma base: she didn't go (non «didn't went»).", "be non usa did: I / he / she / it was · you / we / they were · wasn't / weren't · Was he…?"],
+    build: (v, s) => v.base === 'be' ? { aux: BE_PAST[s.p], rest: [''] } : { simple: pastOf(v), aux: 'did', rest: [v.base] } },
+  will: { name: 'Future: will', it: 'farò · (previsioni, decisioni del momento, promesse)', lv: 'F',
+    formula: ['soggetto + will + forma base', "soggetto + won't (will not) + forma base", 'Will + soggetto + forma base ?'],
+    note: ["will è uguale per tutte le persone: niente -s alla terza persona.", "Forme contratte: I'll, she'll · won't = will not."],
+    build: (v, s) => ({ aux: 'will', rest: [v.base] }) },
+  goingto: { name: 'Future: be going to', it: 'ho intenzione di fare / sto per fare', lv: 'F',
+    formula: ['soggetto + am / is / are + going to + forma base', "soggetto + am not / isn't / aren't + going to + forma base", 'Am / Is / Are + soggetto + going to + forma base ?'],
+    note: ['Dopo going to il verbo è alla forma base: she is going to study (non «studying»).', 'Con go: I am going to go.'],
+    build: (v, s) => ({ aux: BE_PRES[s.p], rest: ['going to ' + v.base] }) },
+  pp: { name: 'Present perfect simple', it: 'ho fatto · (esperienze, già, non ancora, appena, da / per)', lv: 'F',
+    formula: ['soggetto + have / has + participio passato', "soggetto + haven't / hasn't + participio passato", 'Have / Has + soggetto + participio passato ?'],
+    note: ['Terza persona: has. Tutte le altre: have.', 'Il participio dei regolari è uguale al passato (-ed); quello degli irregolari è la terza forma: gone, seen, written, done.', 'Non confondere passato e participio: she has gone (non «has went»), I have seen (non «have saw»).'],
+    build: (v, s) => ({ aux: s.p === '3s' ? 'has' : 'have', rest: ppOf(v) }) },
+  pastc: { name: 'Past continuous', it: 'stavo facendo / facevo · (azione in corso nel passato)', lv: 'S', cont: 1,
+    formula: ['soggetto + was / were + verbo in -ing', "soggetto + wasn't / weren't + verbo in -ing", 'Was / Were + soggetto + verbo in -ing ?'],
+    note: ['I, he, she, it → was · you, we, they → were.', 'Le regole di scrittura della -ing sono quelle del present continuous: making, stopping, lying.'],
+    build: (v, s) => ({ aux: BE_PAST[s.p], rest: ing(v.base) }) },
+  usedto: { name: 'Used to', it: 'facevo, ero solito fare · (abitudini e situazioni passate che oggi non ci sono più)', lv: 'S',
+    formula: ['soggetto + used to + forma base', "soggetto + didn't use to + forma base", 'Did + soggetto + use to + forma base ?'],
+    note: ["Nella negativa e nella domanda c'è did, quindi «use to» senza -d: didn't use to, Did you use to…?", 'È uguale per tutte le persone.'],
+    build: (v, s) => ({ simple: ['used to ' + v.base], aux: 'did', rest: ['use to ' + v.base] }) },
+  ppc: { name: 'Present perfect continuous', it: 'sto facendo da… / ho fatto (e si vede) · (attività che dura fino ad adesso)', lv: 'S', cont: 1,
+    formula: ['soggetto + have / has + been + verbo in -ing', "soggetto + haven't / hasn't + been + verbo in -ing", 'Have / Has + soggetto + been + verbo in -ing ?'],
+    note: ['been non cambia mai; cambia solo have / has.', 'Le regole di scrittura della -ing sono sempre le stesse: running, writing, studying.'],
+    build: (v, s) => ({ aux: s.p === '3s' ? 'has' : 'have', rest: ing(v.base).map(x => 'been ' + x) }) },
+  pastp: { name: 'Past perfect simple', it: 'avevo fatto · (un\'azione prima di un\'altra nel passato)', lv: 'S',
+    formula: ['soggetto + had + participio passato', "soggetto + hadn't + participio passato", 'Had + soggetto + participio passato ?'],
+    note: ['had è uguale per tutte le persone.', "Forma contratta: I'd, she'd (attenzione: 'd può essere anche would)."],
+    build: (v, s) => ({ aux: 'had', rest: ppOf(v) }) },
+  would: { name: 'Would + base form', it: 'farei · (la conseguenza nel second conditional)', lv: 'S',
+    formula: ['soggetto + would + forma base', "soggetto + wouldn't + forma base", 'Would + soggetto + forma base ?'],
+    note: ["would è uguale per tutte le persone. Forma contratta: I'd, he'd."],
+    build: (v, s) => ({ aux: 'would', rest: [v.base] }) },
+  wouldhave: { name: 'Would have + past participle', it: 'avrei fatto · (la conseguenza nel third conditional)', lv: 'S',
+    formula: ['soggetto + would have + participio passato', "soggetto + wouldn't have + participio passato", 'Would + soggetto + have + participio passato ?'],
+    note: ['have non diventa mai «has» dopo would: she would have gone.', 'Nella domanda il soggetto va tra would e have: Would she have gone?'],
+    build: (v, s) => ({ aux: 'would', rest: ppOf(v).map(x => 'have ' + x) }) }
+};
+const ORDER_F = ['ps', 'pc', 'past', 'goingto', 'will', 'pp'];
+const ORDER_S = ['ps', 'pc', 'past', 'pastc', 'usedto', 'pp', 'ppc', 'pastp', 'goingto', 'will', 'would', 'wouldhave'];
+
+/* ---- quali difficoltà far uscire in ogni tempo ---- */
+const FOCUS = {
+  ps: ['es', 'ies', 'vy', 'have', 'be', 'dogo', 'reg', 'irr'],
+  pc: ['e', 'dbl', 'nodbl', 'ie', 'ee', 'ies', 'reg', 'e', 'dbl'],
+  past: ['irr', 'abc', 'abb', 'aaa', 'e', 'ies', 'vy', 'dbl', 'nodbl', 'be', 'reg'],
+  will: ['reg', 'irr', 'be', 'es', 'have'],
+  goingto: ['reg', 'irr', 'dogo', 'be', 'e'],
+  pp: ['abc', 'abc', 'abb', 'aaa', 'be', 'dogo', 'ies', 'dbl', 'e', 'reg'],
+  pastc: ['e', 'dbl', 'nodbl', 'ie', 'reg', 'ies'],
+  usedto: ['reg', 'irr', 'be', 'have', 'dogo'],
+  ppc: ['e', 'dbl', 'nodbl', 'ie', 'reg', 'ies'],
+  pastp: ['abc', 'abc', 'abb', 'aaa', 'be', 'dogo', 'ies', 'dbl', 'reg'],
+  would: ['reg', 'irr', 'be', 'have'],
+  wouldhave: ['abc', 'abb', 'aaa', 'be', 'dogo', 'ies', 'dbl', 'reg']
+};
+
+/* ---- COSTRUZIONE DELLE RISPOSTE ACCETTATE ----
+   pol: 'aff' | 'neg' | 'q'.  Restituisce { main, alt, all } : forma principale, forma alternativa da mostrare, tutte le accettate */
+function join() { return Array.prototype.slice.call(arguments).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim(); }
+function forms(tid, v, s, pol) {
+  const b = TENSES[tid].build(v, s), S = s.t, all = [];
+  let main = '', alt = '';
+  const add = x => { if (all.indexOf(x) < 0) all.push(x); };
+  const contrOK = a => CONTR[a] && (s.pro || (a !== 'are' && a !== 'have' && a !== 'am'));   // the students're / 've: no
+  if (pol === 'aff') {
+    if (b.simple) { b.simple.forEach(x => add(join(S, x))); main = all[0]; alt = all[1] || ''; }
+    else {
+      b.rest.forEach(r => { add(join(S, b.aux, r)); });
+      main = all[0];
+      if (contrOK(b.aux)) { b.rest.forEach(r => add(join(S + CONTR[b.aux], r))); if (s.pro) alt = join(S + CONTR[b.aux], b.rest[0]); }
+    }
+  } else if (pol === 'neg') {
+    b.rest.forEach(r => {
+      if (NT[b.aux]) add(join(S, NT[b.aux], r));
+      add(join(S, b.aux, 'not', r));
+      if (contrOK(b.aux) && b.aux !== 'do' && b.aux !== 'does' && b.aux !== 'did') add(join(S + CONTR[b.aux], 'not', r));
+    });
+    main = all[0]; alt = all[1] && all[1] !== main ? (NT[b.aux] ? join(S, b.aux, 'not', b.rest[0]) : join(S + CONTR[b.aux], 'not', b.rest[0])) : '';
+  } else {
+    b.rest.forEach(r => add(join(b.aux, S, r)));
+    main = all[0];
+  }
+  return { main, alt, all, b };
+}
+
+/* confronto: maiuscole, punteggiatura finale e tipo di apostrofo non contano */
+function norm(x) {
+  return String(x || '').toLowerCase().replace(/[’‘`´]/g, "'").replace(/[?.!,;:"]/g, ' ').replace(/\s*'\s*/g, "'").replace(/\s+/g, ' ').trim();
+}
+function check(item, answer) { const a = norm(answer); return item.f.all.some(x => norm(x) === a); }
+/* come si scrive la risposta da mostrare: maiuscola iniziale e punto interrogativo nelle domande */
+function show(txt, pol) { const t = txt.charAt(0).toUpperCase() + txt.slice(1); return pol === 'q' ? t + '?' : t; }
+
+/* ---- PERCHÉ È SBAGLIATA: un suggerimento mirato sull'errore più probabile ---- */
+function diagnose(item, answer) {
+  const a = norm(answer), v = item.v, s = item.s, pol = item.pol, b = item.f.b, T = TENSES[item.tid];
+  if (!a) return '';
+  const w = a.split(' '), has = x => w.indexOf(x) >= 0, base = v.base;
+  const subj = norm(s.t), startsSubj = a.indexOf(subj) === 0;
+  if (pol === 'q' && startsSubj) return 'Nella domanda l\'ausiliare va prima del soggetto.';
+  if (pol !== 'q' && !startsSubj && a.indexOf(subj.split(' ')[0]) !== 0) return 'Comincia dal soggetto: «' + s.t + '».';
+  if (/amn't/.test(a)) return 'Con I non esiste «amn\'t»: si dice I\'m not / I am not.';
+  if (pol === 'neg' && !/n't|\bnot\b/.test(a)) return 'Manca la negazione (not / n\'t).';
+  if (pol === 'aff' && /n't|\bnot\b/.test(a)) return 'Qui serve la forma affermativa.';
+  // do / does / did seguito da una forma non base
+  if ((b.aux === 'do' || b.aux === 'does' || b.aux === 'did') && pol !== 'aff' && base !== 'be') {
+    const coniug = [s3(base)].concat(pastOf(v)).concat(ppOf(v)).concat(ing(base)).filter(x => x !== base);
+    if (coniug.some(has) && !has(base)) return 'Dopo do / does / did il verbo torna alla forma base: «' + base + '».';
+    if (b.aux === 'does' && (has('do') && base !== 'do' || has("don't"))) return 'Alla terza persona: does / doesn\'t.';
+    if (b.aux === 'do' && (has('does') || has("doesn't"))) return 'does / doesn\'t solo con he, she, it.';
+    if (item.tid === 'usedto' && /used to/.test(a)) return 'Con did / didn\'t si scrive «use to», senza -d.';
+    if (!has(b.aux) && !has(NT[b.aux])) return 'Qui serve l\'ausiliare ' + (b.aux === 'did' ? 'did' : 'do / does') + '.';
+  }
+  if (base === 'be' && (has('do') || has('does') || has('did') || has("don't") || has("doesn't") || has("didn't")) && (item.tid === 'ps' || item.tid === 'past'))
+    return 'be non usa do / does / did: fa la negativa e la domanda da solo.';
+  // accordo dell'ausiliare
+  const fam = { am: ['is', 'are', "isn't", "aren't"], is: ['am', 'are', "aren't"], are: ['am', 'is', "isn't"], was: ['were', "weren't"], were: ['was', "wasn't"], have: ['has', "hasn't"], has: ['have', "haven't"] }[b.aux];
+  if (fam && fam.some(has) && item.tid !== 'wouldhave') return 'Controlla l\'ausiliare: con «' + s.t + '» serve ' + b.aux + '.';
+  if (item.tid === 'wouldhave' && pol === 'q' && /^would have /.test(a)) return 'Nella domanda il soggetto va tra would e have: Would ' + s.t + ' have…?';
+  if (item.tid === 'wouldhave' && has('has')) return 'Dopo would si usa sempre have, mai «has».';
+  if (item.tid === 'ps' && pol === 'aff' && base !== 'be') {
+    if (s.p === '3s' && has(base) && base !== s3(base)) return 'Terza persona: manca la -s (' + s3(base) + ').';
+    if (s.p === '3s' && (has(base + 's') || has(base + 'es') || has(base.slice(0, -1) + 'ys'))) return 'Attenzione a come si scrive la terza persona: ' + s3(base) + '.';
+    if (s.p !== '3s' && has(s3(base))) return 'La -s si mette solo con he, she, it.';
+  }
+  // -ing scritto male
+  if (T.cont) {
+    const giusta = ing(base);
+    if (has(base + 'ing') && giusta.indexOf(base + 'ing') < 0) return /ie$/.test(base) ? '-ie diventa -ying: ' + giusta[0] + '.' : /e$/.test(base) ? 'La -e finale cade prima di -ing: ' + giusta[0] + '.' : 'Qui la consonante finale raddoppia: ' + giusta[0] + '.';
+    if (w.some(x => /ing$/.test(x)) && !giusta.some(has)) return 'Controlla come si scrive la forma in -ing: ' + giusta[0] + '.';
+    if (!w.some(x => /ing$/.test(x))) return 'In questo tempo il verbo va in -ing.';
+    if (item.tid !== 'ppc' && !['am', 'is', 'are', 'was', 'were', "isn't", "aren't", "wasn't", "weren't"].some(has) && !/'(m|s|re)\b/.test(a)) return 'Manca l\'ausiliare be (' + b.aux + ').';
+    if (item.tid === 'ppc' && !has('been')) return 'Manca «been»: have / has + been + -ing.';
+  }
+  // passato / participio
+  const vuolePP = ['pp', 'pastp', 'wouldhave'].indexOf(item.tid) >= 0, vuolePast = item.tid === 'past' && pol === 'aff';
+  if (vuolePP || vuolePast) {
+    const giuste = vuolePP ? ppOf(v) : pastOf(v);
+    if (!v.reg && (has(base + 'ed') || has(base + 'd'))) return 'È un verbo irregolare: ' + base + ' · ' + v.past + ' · ' + v.pp + '.';
+    if (vuolePP && !v.reg && v.past !== v.pp && pastOf(v).some(has) && !giuste.some(has)) return 'Qui serve il participio (terza forma), non il passato: ' + v.pp + '.';
+    if (vuolePast && !v.reg && v.past !== v.pp && ppOf(v).some(has) && !giuste.some(has)) return 'Qui serve il past simple (seconda forma), non il participio: ' + v.past + '.';
+    if (v.reg && has(base + 'ed') && giuste.indexOf(base + 'ed') < 0) return /e$/.test(base) ? 'Il verbo finisce già in -e: si aggiunge solo -d (' + giuste[0] + ').' : /y$/.test(base) ? 'Consonante + y: la y diventa -ied (' + giuste[0] + ').' : 'Qui la consonante finale raddoppia: ' + giuste[0] + '.';
+    if (v.reg && (has(base.replace(/y$/, 'ied')) || has(base + base.slice(-1) + 'ed')) && !giuste.some(has)) return 'Controlla come si scrive: ' + giuste[0] + '.';
+    if (has(base) && giuste.indexOf(base) < 0) return vuolePP ? 'Il verbo va al participio passato: ' + giuste[0] + '.' : 'Il verbo va al passato: ' + giuste[0] + '.';
+    if (vuolePP && item.tid !== 'wouldhave' && !['have', 'has', 'had', "haven't", "hasn't", "hadn't"].some(has) && !/'(ve|s|d)\b/.test(a)) return 'Manca l\'ausiliare ' + b.aux + '.';
+  }
+  if (item.tid === 'goingto') {
+    if (!/going to/.test(a)) return 'Serve «going to» dopo am / is / are.';
+    if (!['am', 'is', 'are', "isn't", "aren't"].some(has) && !/'(m|s|re)\b/.test(a)) return 'Manca il verbo be prima di going to (' + b.aux + ').';
+    if (ing(base).some(has) && base !== 'go') return 'Dopo going to il verbo è alla forma base: ' + base + '.';
+  }
+  if ((item.tid === 'will' || item.tid === 'would') && (has(s3(base)) && s3(base) !== base)) return 'Dopo ' + item.tid + ' il verbo è alla forma base, senza -s.';
+  return '';
+}
+
+/* ---- SCELTA DEGLI ESERCIZI: verbi sempre diversi, tutte le difficoltà, le tre forme ---- */
+function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
+function shuffle(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = b[i]; b[i] = b[j]; b[j] = t; } return b; }
+function okVerb(tid, v) {
+  if (TENSES[tid].cont && (v.stato || v.base === 'be')) return false;
+  if (v.base === 'be' && tid === 'usedto') return true;
+  return true;
+}
+/* recenti: nomi dei verbi usati da poco (li passa la pagina, così non tornano sempre gli stessi) */
+function pickVerb(tid, tag, recenti, usati) {
+  let pool = VERBS.filter(v => okVerb(tid, v) && usati.indexOf(v.base) < 0);
+  const nuovi = pool.filter(v => recenti.indexOf(v.base) < 0);
+  // prima un verbo nuovo con quella difficoltà; se sono finiti, un verbo nuovo qualsiasi; solo alla fine uno già visto
+  const p = nuovi.filter(v => v.tags.indexOf(tag) >= 0);
+  if (p.length) return rnd(p);
+  if (nuovi.length) return rnd(nuovi);
+  const q = pool.filter(v => v.tags.indexOf(tag) >= 0);
+  return rnd(q.length ? q : pool);
+}
+function pickSubj(tid, v, pol) {
+  if (v.soloit) return SUBJ.find(x => x.it);
+  let pool = SUBJ.filter(x => !x.it || v.it_ok).filter(x => !(x.noneg && pol === 'neg'));
+  // nei tempi dove la persona cambia la forma, la terza persona esce più spesso
+  const conta3 = ['ps', 'pc', 'pp', 'ppc', 'goingto', 'pastc'].indexOf(tid) >= 0 || (tid === 'past' && v.base === 'be');
+  if (conta3 && Math.random() < 0.5) { const t = pool.filter(x => x.p === '3s'); if (t.length) pool = t; }
+  else if (Math.random() < 0.15) { const t = pool.filter(x => x.p === '1s'); if (t.length) pool = t; }
+  return rnd(pool);
+}
+function makeItem(tid, pol, recenti, usati, tag) {
+  const v = pickVerb(tid, tag || rnd(FOCUS[tid]), recenti, usati), s = pickSubj(tid, v, pol);
+  return { tid, pol, v, s, f: forms(tid, v, s, pol), key: tid + '|' + pol };
+}
+/* una sessione: n esercizi sui tempi scelti, forme bilanciate, difficoltà a rotazione */
+function makeSession(tids, n, recenti, combos) {
+  const out = [], usati = [];
+  const pols = ['aff', 'neg', 'q'];
+  const giro = {}; tids.forEach(t => { giro[t] = shuffle(FOCUS[t].filter((x, i, a) => a.indexOf(x) === i)); });
+  for (let i = 0; i < n; i++) {
+    let tid, pol;
+    if (combos && combos.length) { const c = combos[i % combos.length].split('|'); tid = c[0]; pol = c[1]; }
+    else { tid = tids[i % tids.length]; pol = pols[Math.floor(i / tids.length) % 3]; }
+    const g = giro[tid] || FOCUS[tid]; const tag = g[Math.floor(i / tids.length) % g.length];
+    const it = makeItem(tid, pol, recenti, usati, tag);
+    usati.push(it.v.base); out.push(it);
+  }
+  return shuffle(out);
+}
+
+
+const LV = 'F', ORDER = ORDER_F, N_ONE = 12, N_MIX = 15;
+const SK = 'tenselab_' + LV + '_v1';
+let ST = { best: {}, sel: [], err: {}, recent: [], hideIt: false };
+try { const s = JSON.parse(localStorage.getItem(SK) || 'null'); if (s && typeof s === 'object') ST = Object.assign(ST, s); } catch (e) {}
+function save() { try { localStorage.setItem(SK, JSON.stringify(ST)); } catch (e) {} }
+function esc(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+const POL = { aff: ['+', 'forma affermativa'], neg: ['−', 'forma negativa'], q: ['?', 'domanda'] };
+let curT = null, G = null;
+
+function view(id) { ['home', 'study', 'play', 'result'].forEach(x => document.getElementById(x).classList.toggle('hidden', x !== id)); document.getElementById('btnHome').classList.toggle('hidden', id === 'home'); window.scrollTo(0, 0); }
+function weak() { return Object.keys(ST.err).filter(k => ST.err[k] >= 2 && ORDER.indexOf(k.split('|')[0]) >= 0); }
+
+/* ---- tutti i tempi ---- */
+function goHome() {
+  const g = document.getElementById('grid'); let h = '';
+  ORDER.forEach(tid => {
+    const T = TENSES[tid], b = ST.best[tid], sel = ST.sel.indexOf(tid) >= 0;
+    h += '<div class="tile' + (sel ? ' sel' : '') + '"><div class="hd"><button class="chk" title="Mettilo nell\'allenamento misto" onclick="tog(\'' + tid + '\')">' + (sel ? '✓' : '') + '</button><div class="nm">' + esc(T.name) + '</div>' + (LV === 'S' && T.lv === 'F' ? '<span class="lvtag">RIPASSO</span>' : '') + '</div>' +
+      '<div class="itl">' + (ST.hideIt ? '' : esc(T.it)) + '</div>' +
+      '<div class="ft"><button class="btn sm" onclick="startOne(\'' + tid + '\')">▶ Allenati</button><button class="btn ghost sm" onclick="openStudy(\'' + tid + '\')">Schema</button>' +
+      '<span class="best' + (b >= 80 ? ' ok' : '') + '">' + (b == null ? '—' : (b >= 80 ? '✓ ' : '') + b + '%') + '</span></div></div>';
+  });
+  const w = weak();
+  if (w.length) h += '<div class="tile weak"><div class="hd"><div class="nm">I miei punti deboli</div></div><div class="itl">' + w.length + (w.length === 1 ? ' forma che hai sbagliato' : ' forme che hai sbagliato') + ' più volte: ' + esc(w.slice(0, 4).map(k => TENSES[k.split('|')[0]].name + ' ' + POL[k.split('|')[1]][0]).join(' · ')) + (w.length > 4 ? '…' : '') + '</div><div class="ft"><button class="btn sm" onclick="startWeak()">▶ Allenati su questi</button></div></div>';
+  g.innerHTML = h;
+  const n = ST.sel.filter(t => ORDER.indexOf(t) >= 0).length, bm = document.getElementById('btnMix');
+  bm.disabled = n < 2; bm.textContent = n < 2 ? '▶ Scegli almeno due tempi' : '▶ Allenati sui ' + n + ' tempi scelti';
+  document.getElementById('passBlock').classList.toggle('hidden', LV !== 'S');
+  document.getElementById('btnIt').textContent = ST.hideIt ? "Mostra l'italiano" : "Nascondi l'italiano";
+  view('home');
+}
+function tog(tid) { const i = ST.sel.indexOf(tid); if (i >= 0) ST.sel.splice(i, 1); else ST.sel.push(tid); save(); goHome(); }
+function selAll(on) { ST.sel = on ? ORDER.slice() : []; save(); goHome(); }
+function toggleIt() { ST.hideIt = !ST.hideIt; save(); document.getElementById('btnIt').textContent = ST.hideIt ? "Mostra l'italiano" : "Nascondi l'italiano"; if (!document.getElementById('home').classList.contains('hidden')) goHome(); else if (G && !document.getElementById('play').classList.contains('hidden')) paintIt(); }
+
+/* ---- schema ---- */
+function schemeHtml(tid) {
+  const T = TENSES[tid], ex = EXAMPLES[tid] || [['she', 'work'], ['they', 'study']];
+  return ['aff', 'neg', 'q'].map((pol, i) => {
+    const es = ex.map(e => { const v = VERBS.find(x => x.base === e[1]), s = SUBJ.find(x => x.t === e[0]); return show(forms(tid, v, s, pol).main, pol); });
+    return '<div class="frow"><div class="sign ' + pol + '">' + POL[pol][0] + '</div><div><div class="fm">' + esc(T.formula[i]) + '</div><div class="ex">' + es.map(esc).join(' &nbsp;·&nbsp; ') + '</div></div></div>';
+  }).join('');
+}
+const EXAMPLES = { ps: [['she', 'work'], ['he', 'study'], ['they', 'be']], pc: [['she', 'work'], ['I', 'write'], ['they', 'run']], past: [['she', 'work'], ['we', 'go'], ['he', 'be']], will: [['she', 'work'], ['they', 'be']], goingto: [['she', 'work'], ['I', 'go']], pp: [['she', 'work'], ['they', 'go'], ['he', 'write']], pastc: [['she', 'work'], ['they', 'swim']], usedto: [['she', 'work'], ['they', 'be']], ppc: [['she', 'work'], ['they', 'run']], pastp: [['she', 'work'], ['they', 'go']], would: [['she', 'work'], ['they', 'be']], wouldhave: [['she', 'work'], ['they', 'go']] };
+function openStudy(tid) {
+  curT = tid; const T = TENSES[tid];
+  document.getElementById('stName').textContent = T.name;
+  document.getElementById('stIt').textContent = ST.hideIt ? '' : 'In italiano: ' + T.it;
+  document.getElementById('stScheme').innerHTML = schemeHtml(tid);
+  document.getElementById('stNotes').innerHTML = T.note.map(n => '<li>' + esc(n) + '</li>').join('');
+  view('study');
+}
+
+/* ---- allenamento ---- */
+function startOne(tid) { curT = tid; begin({ title: TENSES[tid].name, tids: [tid], items: makeSession([tid], N_ONE, ST.recent, null), mode: 'one' }); }
+function startMix() { const t = ST.sel.filter(x => ORDER.indexOf(x) >= 0); if (t.length < 2) return; begin({ title: 'Misto', tids: t, items: makeSession(shuffle(t), N_MIX, ST.recent, null), mode: 'mix' }); }
+function startWeak() { const w = shuffle(weak()); if (!w.length) return goHome(); const t = w.map(k => k.split('|')[0]).filter((x, i, a) => a.indexOf(x) === i); begin({ title: 'Punti deboli', tids: t, items: makeSession(t, Math.min(N_ONE, Math.max(6, w.length * 2)), ST.recent, w), mode: 'weak' }); }
+function begin(g) {
+  G = g; G.i = 0; G.ok = 0; G.bad = 0; G.wrong = []; G.again = []; G.round = 1; G.first = g.items.length; G.marks = []; G.checked = false; G.pctFirst = null;
+  g.items.forEach(it => { ST.recent.push(it.v.base); }); while (ST.recent.length > 90) ST.recent.shift(); save();
+  view('play'); paint();
+}
+function paintIt() { const it = G.items[G.i]; document.getElementById('pTit').textContent = ST.hideIt ? '' : TENSES[it.tid].it; document.getElementById('pVit').textContent = ST.hideIt ? '' : '(' + it.v.it + ')'; }
+function paint() {
+  const it = G.items[G.i]; G.checked = false;
+  document.getElementById('dots').innerHTML = G.items.map((x, k) => '<i class="' + (k < G.i ? (G.marks[k] ? 'ok' : 'no') : k === G.i ? 'cur' : '') + '"></i>').join('');
+  document.getElementById('count').textContent = (G.i + 1) + ' / ' + G.items.length;
+  const r = document.getElementById('retry'); r.classList.toggle('hidden', G.round === 1); r.textContent = 'Giro di recupero: rifai le ' + G.items.length + ' forme che avevi sbagliato.';
+  document.getElementById('pT').textContent = TENSES[it.tid].name;
+  const sg = document.getElementById('pSign'); sg.className = 'sign ' + it.pol; sg.textContent = POL[it.pol][0];
+  document.getElementById('pForm').textContent = POL[it.pol][1];
+  document.getElementById('pS').textContent = it.s.t; document.getElementById('pV').textContent = it.v.base;
+  paintIt();
+  const inp = document.getElementById('inp'); inp.value = ''; inp.className = 'inp'; inp.readOnly = false;
+  document.getElementById('fb').innerHTML = ''; document.getElementById('btnGo').textContent = 'Controlla';
+  document.getElementById('peek').classList.add('hidden'); document.getElementById('btnScheme').classList.add('hidden');
+  inp.focus();
+}
+function peek() { const p = document.getElementById('peek'); if (p.classList.toggle('hidden') === false) p.innerHTML = schemeHtml(G.items[G.i].tid); }
+function enter() {
+  if (!G) return;
+  if (G.checked) return next();
+  const it = G.items[G.i], inp = document.getElementById('inp'), a = inp.value;
+  if (!a.trim()) { inp.focus(); return; }
+  G.checked = true; inp.readOnly = true;
+  const good = check(it, a), fb = document.getElementById('fb');
+  G.marks[G.i] = good;
+  if (good) {
+    G.ok++; inp.className = 'inp ok';
+    fb.innerHTML = '<span class="good">✓ Giusto.</span>' + (it.f.alt && norm(a) !== norm(it.f.alt) ? ' <span class="also">Si può dire anche: ' + esc(show(it.f.alt, it.pol)) + '</span>' : (it.f.alt ? ' <span class="also">Forma estesa: ' + esc(show(it.f.main, it.pol)) + '</span>' : ''));
+    if (G.mode === 'weak' && ST.err[it.key] > 0) { ST.err[it.key]--; save(); }
+  } else {
+    G.bad++; inp.className = 'inp no'; G.again.push(it);
+    if (G.round === 1) { G.wrong.push({ it: it, a: a }); ST.err[it.key] = (ST.err[it.key] || 0) + 1; save(); }
+    const why = diagnose(it, a);
+    fb.innerHTML = '<div class="right">' + esc(show(it.f.main, it.pol)) + '</div>' + (it.f.alt ? '<div class="also">oppure: ' + esc(show(it.f.alt, it.pol)) + '</div>' : '') + (why ? '<div class="why">' + esc(why) + '</div>' : '');
+    document.getElementById('btnScheme').classList.remove('hidden');
+  }
+  document.getElementById('btnGo').textContent = 'Avanti →';
+  const d = document.getElementById('dots').children[G.i]; if (d) d.className = good ? 'ok' : 'no';
+  document.getElementById('btnGo').focus();
+}
+function next() {
+  G.i++;
+  if (G.i < G.items.length) return paint();
+  if (G.round === 1) {
+    G.pctFirst = Math.round(G.ok / G.first * 100);
+    if (window.EFTrack) { try { EFTrack.event('punteggio:Tense Lab ' + LV + ' · ' + G.title, G.pctFirst); } catch (e) {} }
+    if (G.mode === 'one') { const t = G.tids[0]; if (ST.best[t] == null || G.pctFirst > ST.best[t]) { ST.best[t] = G.pctFirst; save(); } }
+  }
+  if (G.again.length) { G.items = shuffle(G.again); G.again = []; G.i = 0; G.marks = []; G.round++; return paint(); }
+  result();
+}
+function result() {
+  const p = G.pctFirst, ok = p >= 80, r = document.getElementById('result');
+  r.innerHTML = '<div class="res"><div class="pct ' + (ok ? 'ok' : 'no') + '">' + p + '%</div><div class="lab">' + esc(G.title) + ' · ' + (ok ? 'ci sei' : 'da rifare: la soglia è 80%') + '</div>' +
+    '<div style="color:var(--dim);font-weight:700;margin-top:4px">' + Math.round(p * G.first / 100) + ' su ' + G.first + ' giuste al primo colpo</div>' +
+    '<div class="row" style="justify-content:center;margin-top:16px"><button class="btn" onclick="again()">↺ Altre ' + (G.mode === 'mix' ? N_MIX : N_ONE) + ' forme</button><button class="btn ghost" onclick="goHome()">← Tutti i tempi</button></div>' +
+    (G.wrong.length ? '<div class="wl"><h2 style="margin-top:8px">Da rivedere</h2>' + G.wrong.map(w => '<div class="w"><div class="q">' + esc(TENSES[w.it.tid].name) + ' · ' + POL[w.it.pol][1] + ' · ' + esc(w.it.s.t) + ' / ' + esc(w.it.v.base) + '</div><div class="y">' + esc(w.a) + '</div><div class="c">' + esc(show(w.it.f.main, w.it.pol)) + '</div></div>').join('') + '</div>' : '') + '</div>';
+  view('result');
+}
+function again() { if (G.mode === 'mix') startMix(); else if (G.mode === 'weak') { if (weak().length) startWeak(); else goHome(); } else startOne(G.tids[0]); }
+goHome();
+</script>
+<style>body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;} input, textarea, [class*="save"], [class*="save"] *, [id*="save"], [id*="Save"]{-webkit-user-select:text;user-select:text;}</style>
+<script>
+/* ================= NIENTE COPIA-INCOLLA negli esercizi (tutto il sito) ================= */
+(function(){
+  const FIELD='input:not([type=password]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not(.save-import-input):not(#importInput):not(#impInput):not([placeholder*="codice"]), textarea';
+  const FREE='[class*="save"],[id*="save"],[id*="Save"]';   /* codice di salvataggio: si copia e si incolla */
+  const last=new WeakMap();
+  const isField=el=>el&&el.matches&&el.matches(FIELD)&&!el.closest(FREE);
+  const anyField=el=>el&&el.closest&&el.closest("input,textarea");
+  function warn(el){
+    let n=el.parentElement&&el.parentElement.querySelector(".nopaste");
+    if(!n){n=document.createElement("div");n.className="nopaste";n.style.cssText="font-size:13px;font-weight:700;color:#c0392b;margin:4px 0";el.insertAdjacentElement("afterend",n);}
+    n.textContent="\u270B Qui non si può incollare: scrivi tu la risposta.";
+    clearTimeout(n._t);n._t=setTimeout(()=>n.remove(),4000);
+  }
+  ["paste","drop"].forEach(ev=>document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest("input,textarea");if(isField(el)){e.preventDefault();warn(el);}},true));
+  document.addEventListener("focusin",e=>{if(isField(e.target))last.set(e.target,e.target.value);});
+  document.addEventListener("beforeinput",e=>{
+    const el=e.target;if(!isField(el))return;
+    last.set(el,el.value);
+    if(/^insertFrom(Paste|Drop)/.test(e.inputType)||((e.data||"").length>30)){e.preventDefault();warn(el);}
+  },true);
+  document.addEventListener("input",e=>{
+    const el=e.target;if(!isField(el))return;
+    const prev=last.has(el)?last.get(el):"";
+    if(el.value.length-prev.length>30){el.value=prev;warn(el);e.stopImmediatePropagation();}
+    else last.set(el,el.value);
+  },true);
+  /* niente copia del testo della pagina (consegne, frasi, testi); dentro le proprie risposte e il codice di salvataggio si può */
+  ["copy","cut"].forEach(ev=>document.addEventListener(ev,e=>{
+    if(anyField(document.activeElement)||anyField(e.target))return;
+    const s=document.getSelection(),a=s&&s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement);
+    if(a&&a.closest&&(a.closest(FREE)||anyField(a)))return;
+    if(e.target.closest&&e.target.closest(FREE))return;
+    e.preventDefault();
+  },true));
+  document.addEventListener("contextmenu",e=>{if(!anyField(e.target)&&!(e.target.closest&&e.target.closest(FREE)))e.preventDefault();},true);
+  document.addEventListener("selectstart",e=>{const t=e.target.nodeType===1?e.target:e.target.parentElement;if(t&&!anyField(t)&&!t.closest(FREE))e.preventDefault();},true);
+})();
+</script>
+</body>
+</html>
