@@ -57,6 +57,7 @@
   .frow .ex { font-family: 'JetBrains Mono', monospace; color: var(--ac); font-size: 0.93rem; margin-top: 3px; }
   .notes { margin-top: 12px; }
   .notes li { margin: 0 0 7px 20px; color: #ddd; }
+  .notes li.rule { list-style: none; margin-left: 0; background: var(--p1); border-left: 4px solid var(--ac); border-radius: 8px; padding: 10px 12px; color: #fff; font-weight: 700; }
 
   /* esercizio */
   .hud { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
@@ -447,8 +448,14 @@ Object.assign(TENSES, {
     note: ['Dopo il modale sempre have (mai «has»), poi il participio: must have gone, can\'t have seen.', 'La negativa di must have è can\'t have, non «mustn\'t have».'],
     build: (v, s, m) => ({ custom: { aff: [].concat.apply([], (m === "can't" ? ["can't", 'cannot', 'can not'] : [m]).map(mm => ppOf(v).map(x => mm + ' have ' + x))) } }) }
 });
-const ORDER_MF = ['md_can', 'md_must', 'md_haveto', 'md_hadto', 'md_should'];
-const ORDER_MS = ORDER_MF.concat(['md_could', 'md_willable', 'md_ppable', 'md_willhaveto', 'md_allowed', 'md_needto', 'md_ought', 'md_shouldhave', 'md_ded', 'md_dedpast']);
+const REGOLA_ABILITA = 'LA REGOLA. can ha solo due forme: can (presente) e could (passato). Per tutti gli altri tempi si usa be able to: will be able to (futuro), have / has been able to (present perfect). Mai «will can» o «have could».';
+const REGOLA_OBBLIGO = 'LA REGOLA. must ha solo il presente. Negli altri tempi si usa have to: had to (passato), will have to (futuro). Attenzione alle negative: mustn\'t = è vietato · don\'t have to / didn\'t have to / won\'t have to = non è necessario.';
+const REGOLA_PERMESSO = 'LA REGOLA. Per il permesso can vale solo al presente (e could al passato, in generale). Negli altri tempi, e quando si parla di una volta precisa, si usa be allowed to: was / were allowed to (passato), will be allowed to (futuro).';
+['md_can', 'md_could', 'md_willable', 'md_ppable'].forEach(t => TENSES[t].note.unshift(REGOLA_ABILITA));
+['md_must', 'md_haveto', 'md_hadto', 'md_willhaveto'].forEach(t => TENSES[t].note.unshift(REGOLA_OBBLIGO));
+TENSES.md_allowed.note.unshift(REGOLA_PERMESSO);
+const ORDER_MF = ['md_can', 'md_could', 'md_willable', 'md_ppable', 'md_must', 'md_haveto', 'md_hadto', 'md_willhaveto', 'md_allowed', 'md_should'];
+const ORDER_MS = ORDER_MF.concat(['md_needto', 'md_ought', 'md_shouldhave', 'md_ded', 'md_dedpast']);
 const FOCUS_MD = ['reg', 'irr', 'es', 'ies', 'e', 'dbl', 'abc', 'have', 'dogo', 'vy'];
 const FOCUS_MDPP = ['abc', 'abb', 'aaa', 'ies', 'dbl', 'be', 'dogo', 'reg', 'abc', 'e'];
 const focusOf = tid => FOCUS[tid] || (TENSES[tid].pass ? FOCUS_PASS : TENSES[tid].wantpp ? FOCUS_MDPP : FOCUS_MD);
@@ -750,7 +757,7 @@ function openStudy(tid) {
   document.getElementById('stName').textContent = T.name;
   document.getElementById('stIt').textContent = ST.hideIt ? '' : 'In italiano: ' + T.it;
   document.getElementById('stScheme').innerHTML = schemeHtml(tid);
-  document.getElementById('stNotes').innerHTML = T.note.map(n => '<li>' + esc(n) + '</li>').join('');
+  document.getElementById('stNotes').innerHTML = T.note.map(n => '<li' + (n.indexOf('LA REGOLA.') === 0 ? ' class="rule"' : '') + '>' + esc(n) + '</li>').join('');
   view('study');
 }
 
