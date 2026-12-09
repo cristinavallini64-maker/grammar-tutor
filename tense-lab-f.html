@@ -176,7 +176,7 @@ live|vivere  dance|ballare  use|usare  arrive|arrivare|it  close|chiudere|it  ba
 agree|essere d'accordo|s  lie|mentire  tie|legare
 stop|fermarsi|it  plan|programmare  shop|fare acquisti  chat|chiacchierare  drop|far cadere  travel|viaggiare  prefer|preferire|s  jog|fare jogging  hug|abbracciare  clap|applaudire  skip|saltare  swap|scambiare  grab|afferrare  trip|inciampare  nod|annuire  permit|permettere  admit|ammettere  refer|riferirsi  regret|pentirsi  cancel|annullare  occur|accadere|soloit  step|fare un passo  tap|picchiettare  slip|scivolare  wrap|incartare  knit|lavorare a maglia  control|controllare  equip|attrezzare
 open|aprire|it  visit|visitare  listen|ascoltare  happen|succedere|soloit  answer|rispondere  offer|offrire  enter|entrare  develop|sviluppare  remember|ricordare|s  order|ordinare  borrow|prendere in prestito  follow|seguire  repair|riparare  explain|spiegare  clean|pulire  wait|aspettare  cook|cucinare  look|guardare  need|aver bisogno|s  rain|piovere|soloit  snow|nevicare|soloit  train|allenarsi  repeat|ripetere  complain|lamentarsi  join|unirsi  shout|urlare  show*|mostrare
-walk|camminare  talk|parlare  help|aiutare  ask|chiedere  call|chiamare  start|iniziare|it  want|volere|s  like|piacere|s  love|amare|s  hate|odiare|s  believe|credere|s  belong|appartenere|s  own|possedere|s  seem|sembrare|s  climb|arrampicarsi  paint|dipingere  laugh|ridere  jump|saltare  collect|collezionare  download|scaricare  test|collaudare  connect|collegare  install|installare  measure|misurare  design|progettare  check|controllare  print|stampare  switch|commutare  reduce|ridurre  produce|produrre  store|immagazzinare  deliver|consegnare  invent|inventare  discover|scoprire  publish|pubblicare  translate|tradurre  recycle|riciclare  charge|caricare  replace|sostituire  assemble|assemblare  update|aggiornare`;
+walk|camminare  talk|parlare  help|aiutare  ask|chiedere  call|chiamare  start|iniziare|it  want|volere|s  like|piacere|s  love|amare|s  hate|odiare|s  believe|credere|s  belong|appartenere|s  own|possedere|s  seem|sembrare|s  climb|arrampicarsi  paint|dipingere  laugh|ridere  jump|saltare  collect|collezionare  download|scaricare  test|collaudare  connect|collegare  install|installare  measure|misurare  design|progettare  check|controllare  print|stampare  switch|commutare  reduce|ridurre  produce|produrre  store|immagazzinare  deliver|consegnare  invent|inventare  discover|scoprire  publish|pubblicare  translate|tradurre  recycle|riciclare  charge|caricare  replace|sostituire  assemble|assemblare  update|aggiornare  solve|risolvere  count|contare  type|scrivere al computer  park|parcheggiare  book|prenotare  lift|sollevare  pronounce|pronunciare  program|programmare`;
 
 const V_IRR = `be|essere|was/were|been|it  have|avere|had|had  do|fare|did|done  go|andare|went|gone  make|fare, fabbricare|made|made  take|prendere|took|taken  come|venire|came|come
 see|vedere|saw|seen  write|scrivere|wrote|written  eat|mangiare|ate|eaten  drink|bere|drank|drunk  buy|comprare|bought|bought  get|ottenere|got|got  give|dare|gave|given
@@ -194,7 +194,7 @@ freeze|congelare|froze|frozen|it  shake|agitare|shook|shaken  sink|affondare|san
 learn|imparare|learnt/learned|learnt/learned  dream|sognare|dreamt/dreamed|dreamt/dreamed  burn|bruciare|burnt/burned|burnt/burned|it  become|diventare|became|become|it`;
 
 /* raddoppiano la consonante finale (accento sull'ultima sillaba, o -l in inglese britannico) */
-const DOPPIA = new Set(`stop plan shop chat drop travel prefer jog hug clap skip swap grab trip nod permit admit refer regret cancel occur step tap slip wrap knit control equip
+const DOPPIA = new Set(`stop plan shop chat drop travel prefer jog hug clap skip swap grab trip nod program permit admit refer regret cancel occur step tap slip wrap knit control equip
 run swim sit get begin forget win put cut shut hit let set dig spin`.split(/\s+/));
 /* con -l si accetta anche la grafia americana */
 const DOPPIA_L = new Set(['travel', 'cancel']);
@@ -407,10 +407,10 @@ Object.assign(TENSES, {
     formula: ['soggetto + should + forma base', "soggetto + shouldn't (should not) + forma base", 'Should + soggetto + forma base ?'],
     note: ['should è uguale per tutte le persone e vuole la forma base senza to.', 'Non usa do: Should I…? · shouldn\'t.'],
     build: (v, s) => ({ aux: 'should', rest: [v.base] }) },
-  md_could: { name: "Ability in the past: could", it: 'sapevo fare · potevo fare (il passato di can)', lv: 'S', md: 1, people: 1,
-    formula: ['soggetto + could + forma base', "soggetto + couldn't (could not) + forma base", 'Could + soggetto + forma base ?'],
-    note: ['could è il passato di can: uguale per tutte le persone, forma base senza to.', 'Non usa did: couldn\'t, Could you…? (mai «didn\'t can»).'],
-    build: (v, s) => ({ aux: 'could', rest: [v.base] }) },
+  md_could: { name: "Ability in the past: could · was able to", it: 'sapevo fare · potevo fare · sono riuscito a fare (il passato di can)', lv: 'S', md: 1, people: 1, nobe: 1,
+    formula: ['soggetto + could + forma base  ·  soggetto + was / were able to + forma base', "soggetto + couldn't + forma base  ·  soggetto + wasn't / weren't able to + forma base", 'Could + soggetto + forma base ?  ·  Was / Were + soggetto + able to + forma base ?'],
+    note: ['Al passato vanno bene tutte e due: could e was / were able to. Qui puoi scrivere quella che vuoi.', 'La differenza: could = un\'abilità in generale (I could swim when I was five). Per dire che una volta precisa ci sei riuscito si usa was / were able to (o managed to): The door was locked, but I was able to open it. Nella negativa non c\'è differenza: couldn\'t = wasn\'t able to.', 'could è uguale per tutte le persone e non usa did (mai «didn\'t can»); con be able to cambia be: was / were.'],
+    build: (v, s) => ({ aux: 'could', rest: [v.base] }), also: (v, s) => ({ aux: BE_PAST[s.p], rest: ['able to ' + v.base] }) },
   md_willable: { name: 'Ability in the future: will be able to', it: 'saprò fare · potrò fare, riuscirò a fare', lv: 'S', md: 1, people: 1, nobe: 1,
     formula: ['soggetto + will be able to + forma base', "soggetto + won't be able to + forma base", 'Will + soggetto + be able to + forma base ?'],
     note: ['can non ha il futuro (mai «will can»): si usa be able to.', 'Dopo will c\'è be, forma base: will be able to.'],
@@ -427,6 +427,10 @@ Object.assign(TENSES, {
     formula: ['soggetto + am / is / are · was / were · will be + allowed to + forma base', "soggetto + isn't / aren't · wasn't / weren't · won't be + allowed to + forma base", 'Is / Are · Was / Were + soggetto + allowed to…?  ·  Will + soggetto + be allowed to…?'],
     note: ['È il verbo be che cambia tempo; «allowed to» resta uguale.', 'Serve quando can non ha la forma: I was allowed to stay · We will be allowed to leave.'],
     build: (v, s, m) => m === 'past' ? { aux: BE_PAST[s.p], rest: ['allowed to ' + v.base] } : m === 'future' ? { aux: 'will', rest: ['be allowed to ' + v.base] } : { aux: BE_PRES[s.p], rest: ['allowed to ' + v.base] } },
+  md_manage: { name: 'Succeeding: manage to', it: 'riesco / sono riuscito / riuscirò a fare (in un\'occasione precisa)', lv: 'S', md: 1, people: 1, nobe: 1, mods: ['past', 'present perfect', 'future'], chip: m => 'tempo: ' + m.toUpperCase(),
+    formula: ['soggetto + managed to · have / has managed to · will manage to + forma base', "soggetto + didn't manage to · haven't / hasn't managed to · won't manage to + forma base", 'Did + soggetto + manage to…?  ·  Have / Has + soggetto + managed to…?  ·  Will + soggetto + manage to…?'],
+    note: ['manage to è un verbo regolare: managed to, didn\'t manage to, Did you manage to…?', 'Si usa per dire che qualcuno è riuscito a fare una cosa difficile in un\'occasione precisa: The door was locked, but I managed to open it.'],
+    build: (v, s, m) => m === 'future' ? { aux: 'will', rest: ['manage to ' + v.base] } : m === 'present perfect' ? { aux: s.p === '3s' ? 'has' : 'have', rest: ['managed to ' + v.base] } : { simple: ['managed to ' + v.base], aux: 'did', rest: ['manage to ' + v.base] } },
   md_ought: { name: 'Ought to · had better', it: 'dovrei fare · farei meglio a fare', lv: 'S', md: 1, people: 1, pols: ['aff', 'neg'], mods: ['ought to', 'had better'],
     formula: ['soggetto + ought to + forma base  ·  soggetto + had better + forma base', 'soggetto + ought not to + forma base  ·  soggetto + had better not + forma base'],
     note: ['Dopo ought c\'è to; dopo had better no.', "had better si contrae in 'd better: You'd better go. Nella negativa not va dopo better: had better not."],
@@ -448,14 +452,25 @@ Object.assign(TENSES, {
     note: ['Dopo il modale sempre have (mai «has»), poi il participio: must have gone, can\'t have seen.', 'La negativa di must have è can\'t have, non «mustn\'t have».'],
     build: (v, s, m) => ({ custom: { aff: [].concat.apply([], (m === "can't" ? ["can't", 'cannot', 'can not'] : [m]).map(mm => ppOf(v).map(x => mm + ' have ' + x))) } }) }
 });
-const REGOLA_ABILITA = 'LA REGOLA. can ha solo due forme: can (presente) e could (passato). Per tutti gli altri tempi si usa be able to: will be able to (futuro), have / has been able to (present perfect). Mai «will can» o «have could».';
+/* nei modali il verbo deve avere senso con quel significato: «I couldn't pray» non insegna niente */
+const VB = x => x.split(/\s+/);
+const V_ABIL = VB('swim drive cook read write speak ride play sing dance draw run fix repair climb fly use open understand see hear find remember finish sleep walk help come answer explain translate solve count type install connect build carry catch win jump paint study reach stop move start download print measure design test check teach do make lift pronounce program assemble update charge');
+const V_PERM = VB('go use leave stay enter park eat drink play watch wear take bring open talk speak sit drive ride come touch borrow download copy invite change choose swim cook sleep walk run call phone ask see visit print book move');
+const V_RIUSC = VB('finish fix repair open find win catch reach pass solve escape climb complete sell buy save stop start build translate understand answer explain install connect download arrive sleep come pay see speak book lift park assemble update get');
+const V_DED = VB('be know have like love live work want need feel understand remember speak play study teach');
+const V_DEDPAST = VB('be go forget leave lose see take miss finish break have tell hear eat sleep buy sell win arrive change move stop decide do make find fall get come write read pay send');
+const V_STRANI = new Set(VB('pray trip slip nod clap hug cry knit marry annoy destroy regret worry shout complain argue lie burn freeze sink bite hurt hit fight shake blow spin dig hide lose fall forget dream rise shine grow ring become mean seem belong own hate love like want believe hope know hear grab tap delay'));
+const REGOLA_ABILITA = 'LA REGOLA. can ha solo due forme: can (presente) e could (passato). Nei tempi che can e could non coprono si usano le sue tre parafrasi. 1) be able to per l\'abilità: will be able to (futuro), have / has been able to (present perfect). 2) be allowed to per il permesso: was / were allowed to, will be allowed to. 3) manage to = riuscire a fare, in un\'occasione precisa: I managed to open the door (qui non si dice «I could open»). Mai «will can» o «have could».';
 const REGOLA_OBBLIGO = 'LA REGOLA. must ha solo il presente. Negli altri tempi si usa have to: had to (passato), will have to (futuro). Attenzione alle negative: mustn\'t = è vietato · don\'t have to / didn\'t have to / won\'t have to = non è necessario.';
-const REGOLA_PERMESSO = 'LA REGOLA. Per il permesso can vale solo al presente (e could al passato, in generale). Negli altri tempi, e quando si parla di una volta precisa, si usa be allowed to: was / were allowed to (passato), will be allowed to (futuro).';
-['md_can', 'md_could', 'md_willable', 'md_ppable'].forEach(t => TENSES[t].note.unshift(REGOLA_ABILITA));
+const REGOLA_PERMESSO = 'LA REGOLA. can ha tre parafrasi: be able to (abilità), be allowed to (permesso), manage to (riuscire in un\'occasione precisa). Per il permesso can vale solo al presente (e could al passato, in generale). Negli altri tempi, e quando si parla di una volta precisa, si usa be allowed to: was / were allowed to (passato), will be allowed to (futuro).';
+['md_can', 'md_could', 'md_willable', 'md_ppable', 'md_manage'].forEach(t => TENSES[t].note.unshift(REGOLA_ABILITA));
 ['md_must', 'md_haveto', 'md_hadto', 'md_willhaveto'].forEach(t => TENSES[t].note.unshift(REGOLA_OBBLIGO));
 TENSES.md_allowed.note.unshift(REGOLA_PERMESSO);
+['md_could', 'md_willable', 'md_ppable'].forEach(t => { TENSES[t].verbs = V_ABIL; });
+TENSES.md_can.verbs = V_ABIL.concat(V_PERM); TENSES.md_allowed.verbs = V_PERM; TENSES.md_manage.verbs = V_RIUSC; TENSES.md_ded.verbs = V_DED; TENSES.md_dedpast.verbs = V_DEDPAST;
+['md_must', 'md_haveto', 'md_hadto', 'md_willhaveto', 'md_should', 'md_needto', 'md_ought', 'md_shouldhave'].forEach(t => { TENSES[t].nostrani = 1; });
 const ORDER_MF = ['md_can', 'md_could', 'md_willable', 'md_ppable', 'md_must', 'md_haveto', 'md_hadto', 'md_willhaveto', 'md_allowed', 'md_should'];
-const ORDER_MS = ORDER_MF.concat(['md_needto', 'md_ought', 'md_shouldhave', 'md_ded', 'md_dedpast']);
+const ORDER_MS = ORDER_MF.slice(0, 4).concat(['md_manage'], ORDER_MF.slice(4), ['md_needto', 'md_ought', 'md_shouldhave', 'md_ded', 'md_dedpast']);
 const FOCUS_MD = ['reg', 'irr', 'es', 'ies', 'e', 'dbl', 'abc', 'have', 'dogo', 'vy'];
 const FOCUS_MDPP = ['abc', 'abb', 'aaa', 'ies', 'dbl', 'be', 'dogo', 'reg', 'abc', 'e'];
 const focusOf = tid => FOCUS[tid] || (TENSES[tid].pass ? FOCUS_PASS : TENSES[tid].wantpp ? FOCUS_MDPP : FOCUS_MD);
@@ -484,7 +499,13 @@ const FOCUS = {
    pol: 'aff' | 'neg' | 'q'.  Restituisce { main, alt, all } : forma principale, forma alternativa da mostrare, tutte le accettate */
 function join() { return Array.prototype.slice.call(arguments).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim(); }
 function forms(tid, v, s, pol, modal) {
-  const b = TENSES[tid].build(v, s, modal), S = s.t, all = [];
+  const f = forms1(TENSES[tid].build(v, s, modal), s, pol), T = TENSES[tid];
+  // tempi con due forme ugualmente giuste (could / was able to): si accettano tutte e due e si mostra l'altra come alternativa
+  if (T.also) { const g = forms1(T.also(v, s, modal), s, pol); g.all.forEach(x => { if (f.all.indexOf(x) < 0) f.all.push(x); }); f.alt = g.main; }
+  return f;
+}
+function forms1(b, s, pol) {
+  const S = s.t, all = [];
   let main = '', alt = '';
   const add = x => { if (all.indexOf(x) < 0) all.push(x); };
   if (b.custom) { (b.custom[pol] || []).forEach(x => add(x.charAt(0) === "'" ? S + x : join(S, x))); return { main: all[0], alt: all[1] && s.pro ? all[1] : (all[1] && all[1].indexOf("'d better") < 0 ? all[1] : ''), all, b }; }
@@ -550,6 +571,7 @@ function diagnose(item, answer) {
     if (item.tid === 'md_willable' && !/be able to/.test(a)) return 'Dopo will serve be: will be able to + forma base.';
     if (item.tid === 'md_ppable' && !/been able to/.test(a)) return 'Serve been: have / has been able to + forma base.';
     if (item.tid === 'md_willhaveto' && /has to/.test(a)) return 'Dopo will sempre have to, mai «has to».';
+    if (item.tid === 'md_manage') { if (!/manage/.test(a)) return 'Qui devi usare manage to.'; if (/didn't managed|did .*\bmanaged\b/.test(a)) return 'Dopo did / didn\'t si torna alla forma base: manage to.'; if (!/\bto\b/.test(a)) return 'Dopo manage ci vuole to.'; }
     if (item.tid === 'md_allowed') { if (!/allowed to/.test(a)) return 'Serve «allowed to» dopo il verbo be.'; if (item.modal === 'future' && !/be allowed/.test(a)) return 'Al futuro: will be allowed to.'; }
     if (item.tid === 'md_ought') { if (item.modal === 'ought to' && !/ought/.test(a)) return 'Qui devi usare ought to.'; if (item.modal === 'had better' && !/better/.test(a)) return 'Qui devi usare had better.'; if (item.modal === 'ought to' && !/\bto\b/.test(a)) return 'Dopo ought ci vuole to.'; if (pol === 'neg' && /not better|n't better/.test(a)) return 'not va dopo better: had better not.'; }
     if ((item.tid === 'md_ded' || item.tid === 'md_dedpast') && /mustn't/.test(a)) return 'Per dire «non può essere» si usa can\'t, non mustn\'t.';
@@ -636,6 +658,8 @@ function okVerb(tid, v) {
   if (T.pass) return !!PASSIVE[v.base] && !(T.contp && v.stato);
   if (v.po) return false;
   if (v.solops) return tid === 'ps';
+  if (T.verbs) return T.verbs.indexOf(v.base) >= 0;
+  if (T.nostrani && (V_STRANI.has(v.base) || v.stato)) return false;
   if (T.md && (v.soloit && T.people || (T.nobe && v.base === 'be'))) return false;
   if (T.cont && (v.stato || v.base === 'be')) return false;
   if (v.base === 'be' && tid === 'usedto') return true;
@@ -798,7 +822,8 @@ function enter() {
   G.marks[G.i] = good;
   if (good) {
     G.ok++; inp.className = 'inp ok';
-    fb.innerHTML = '<span class="good">✓ Giusto.</span>' + (it.f.alt && norm(a) !== norm(it.f.alt) ? ' <span class="also">Si può dire anche: ' + esc(show(it.f.alt, it.pol)) + '</span>' : (it.f.alt ? ' <span class="also">Forma estesa: ' + esc(show(it.f.main, it.pol)) + '</span>' : ''));
+    const altra = it.f.alt ? (norm(a) === norm(it.f.alt) ? it.f.main : it.f.alt) : '';
+    fb.innerHTML = '<span class="good">✓ Giusto.</span>' + (altra && norm(altra) !== norm(a) ? ' <span class="also">Si può dire anche: ' + esc(show(altra, it.pol)) + '</span>' : '');
     if (G.mode === 'weak' && ST.err[it.key] > 0) { ST.err[it.key]--; save(); }
   } else {
     G.bad++; inp.className = 'inp no'; G.again.push(it);
