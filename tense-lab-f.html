@@ -111,13 +111,16 @@
 <div class="wrap">
   <!-- ============ TUTTI I TEMPI ============ -->
   <div id="home">
-    <p class="lead">Ti dico <b>il tempo</b>, <b>la forma</b> (affermativa, negativa, domanda), <b>il soggetto</b> e <b>il verbo</b>: tu scrivi la forma completa. Esempio: <b>Present continuous · negativa · she / work</b> → <b>she isn't working</b>. Vanno bene sia le forme contratte sia quelle estese. Tutti i tempi sono aperti: scegli quelli che hai già fatto.</p>
+    <p class="lead">Ti dico <b>il tempo</b>, <b>la forma</b> (affermativa, negativa, domanda), <b>il soggetto</b> e <b>il verbo</b>: tu scrivi la forma completa. Esempio: <b>Present continuous · negativa · she / work</b> → <b>she isn't working</b>. Vanno bene sia le forme contratte sia quelle estese. Tutto è aperto: scegli i tempi e i modali che hai già fatto.</p>
     <div class="mixbar">
-      <div class="t"><b>Allenamento misto.</b> Spunta la casella dei tempi che hai già studiato e allenati su tutti insieme. <button class="link" onclick="selAll('a')">tutti gli attivi</button><span id="selP" class="hidden"> · <button class="link" onclick="selAll('p')">tutti i passivi</button></span> · <button class="link" onclick="selAll('')">nessuno</button></div>
+      <div class="t"><b>Allenamento misto.</b> Spunta la casella dei tempi che hai già studiato e allenati su tutti insieme. <button class="link" onclick="selAll('a')">tutti i tempi attivi</button> · <button class="link" onclick="selAll('m')">tutti i modali</button><span id="selP" class="hidden"> · <button class="link" onclick="selAll('p')">tutti i passivi</button></span> · <button class="link" onclick="selAll('')">nessuno</button></div>
       <button class="btn" id="btnMix" onclick="startMix()">▶ Allenati sui tempi scelti</button>
     </div>
     <h2>I tempi · forma attiva</h2>
     <div class="grid" id="grid"></div>
+    <h2>I modali · con i loro tempi</h2>
+    <p class="lead">Qui il nome della tessera ti dice quale forma usare. Dove il modale non ha il tempo che serve, si usa la parafrasi: <b>can → will be able to</b>, <b>must → had to</b>.</p>
+    <div class="grid" id="gridM"></div>
     <div id="passBlock" class="hidden">
       <h2>I tempi · forma passiva</h2>
       <p class="lead">Nel passivo ti do <b>la cosa che subisce l'azione</b> e il verbo. Esempio: <b>Present simple passive · affermativa · the bridge / build</b> → <b>the bridge is built</b>.</p>
@@ -284,7 +287,7 @@ recycle:the paper;plastic bottles  charge:the battery;the phones  replace:the ba
 const BE_PRES = { '1s': 'am', '2': 'are', '3s': 'is', pl: 'are' };
 const BE_PAST = { '1s': 'was', '2': 'were', '3s': 'was', pl: 'were' };
 const MODALS = ['can', 'must', 'should', 'might'];
-const NT = { can: "can't", must: "mustn't", should: "shouldn't", might: "mightn't", is: "isn't", are: "aren't", was: "wasn't", were: "weren't", do: "don't", does: "doesn't", did: "didn't", have: "haven't", has: "hasn't", had: "hadn't", will: "won't", would: "wouldn't" };
+const NT = { can: "can't", could: "couldn't", must: "mustn't", should: "shouldn't", might: "mightn't", is: "isn't", are: "aren't", was: "wasn't", were: "weren't", do: "don't", does: "doesn't", did: "didn't", have: "haven't", has: "hasn't", had: "hadn't", will: "won't", would: "wouldn't" };
 const CONTR = { am: "'m", is: "'s", are: "'re", have: "'ve", has: "'s", had: "'d", will: "'ll", would: "'d" };
 
 /* ---- TEMPI ----
@@ -380,6 +383,75 @@ Object.assign(TENSES, {
     note: ['Dopo un modale c\'è sempre be (forma base), poi il participio: must be kept, can be recycled.', 'Il modale non cambia mai: niente -s, niente do.'],
     build: (v, s, m) => ({ aux: m || 'must', rest: PP(v, 'be') }) }
 });
+/* ---- MODALI: per significato, con i loro tempi e le parafrasi dove il modale non ha la forma ---- */
+const HAVE_TO = (v, s, w) => ({ simple: [(s.p === '3s' ? w + 's' : w).replace('haves', 'has') + ' to ' + v.base], aux: s.p === '3s' ? 'does' : 'do', rest: [w + ' to ' + v.base] });
+Object.assign(TENSES, {
+  md_can: { name: "Can · can't", it: 'so fare · posso fare (abilità, permesso, richieste)', lv: 'F', md: 1, people: 1,
+    formula: ['soggetto + can + forma base', "soggetto + can't (cannot) + forma base", 'Can + soggetto + forma base ?'],
+    note: ['can è uguale per tutte le persone: niente -s (she can swim, non «cans»).', 'Dopo can il verbo è alla forma base, senza to (non «can to swim»).', "can non usa do: la negativa è can't, la domanda è Can you…? (mai «do you can», «doesn't can»)."],
+    build: (v, s) => ({ aux: 'can', rest: [v.base] }) },
+  md_must: { name: "Must · mustn't", it: 'devo fare (obbligo) · non devo, è vietato', lv: 'F', md: 1, people: 1, pols: ['aff', 'neg'],
+    formula: ['soggetto + must + forma base', "soggetto + mustn't (must not) + forma base"],
+    note: ['must è uguale per tutte le persone e vuole la forma base senza to.', "mustn't = è vietato. Per dire «non è necessario» si usa don't have to.", 'must si usa solo al presente: per il passato serve had to.'],
+    build: (v, s) => ({ aux: 'must', rest: [v.base] }) },
+  md_haveto: { name: "Have to · don't have to", it: 'devo fare · non sono obbligato a fare, non è necessario', lv: 'F', md: 1, people: 1,
+    formula: ['soggetto + have to / has to + forma base', "soggetto + don't / doesn't + have to + forma base", 'Do / Does + soggetto + have to + forma base ?'],
+    note: ['have to non è un modale vero: si comporta come un verbo normale. Terza persona: has to.', "Negativa e domanda con do / does: she doesn't have to, Does she have to…? (mai «hasn't to», «has she to»)."],
+    build: (v, s) => HAVE_TO(v, s, 'have') },
+  md_hadto: { name: "Had to · didn't have to", it: 'ho dovuto / dovevo fare · non ho dovuto fare (il passato di must e di have to)', lv: 'F', md: 1, people: 1,
+    formula: ['soggetto + had to + forma base', "soggetto + didn't have to + forma base", 'Did + soggetto + have to + forma base ?'],
+    note: ['must non ha il passato: «ho dovuto» si dice had to.', "Con did / didn't si torna a have to: didn't have to, Did you have to…? (mai «didn't had to»).", 'had to è uguale per tutte le persone.'],
+    build: (v, s) => ({ simple: ['had to ' + v.base], aux: 'did', rest: ['have to ' + v.base] }) },
+  md_should: { name: "Should · shouldn't", it: 'dovrei fare · non dovrei fare (consiglio)', lv: 'F', md: 1, people: 1,
+    formula: ['soggetto + should + forma base', "soggetto + shouldn't (should not) + forma base", 'Should + soggetto + forma base ?'],
+    note: ['should è uguale per tutte le persone e vuole la forma base senza to.', 'Non usa do: Should I…? · shouldn\'t.'],
+    build: (v, s) => ({ aux: 'should', rest: [v.base] }) },
+  md_could: { name: "Ability in the past: could", it: 'sapevo fare · potevo fare (il passato di can)', lv: 'S', md: 1, people: 1,
+    formula: ['soggetto + could + forma base', "soggetto + couldn't (could not) + forma base", 'Could + soggetto + forma base ?'],
+    note: ['could è il passato di can: uguale per tutte le persone, forma base senza to.', 'Non usa did: couldn\'t, Could you…? (mai «didn\'t can»).'],
+    build: (v, s) => ({ aux: 'could', rest: [v.base] }) },
+  md_willable: { name: 'Ability in the future: will be able to', it: 'saprò fare · potrò fare, riuscirò a fare', lv: 'S', md: 1, people: 1, nobe: 1,
+    formula: ['soggetto + will be able to + forma base', "soggetto + won't be able to + forma base", 'Will + soggetto + be able to + forma base ?'],
+    note: ['can non ha il futuro (mai «will can»): si usa be able to.', 'Dopo will c\'è be, forma base: will be able to.'],
+    build: (v, s) => ({ aux: 'will', rest: ['be able to ' + v.base] }) },
+  md_ppable: { name: 'Ability · present perfect: have been able to', it: 'sono riuscito a fare · ho potuto fare', lv: 'S', md: 1, people: 1, nobe: 1,
+    formula: ['soggetto + have / has been able to + forma base', "soggetto + haven't / hasn't been able to + forma base", 'Have / Has + soggetto + been able to + forma base ?'],
+    note: ['can non ha il present perfect: si usa have / has been able to.', 'Terza persona: has been able to.'],
+    build: (v, s) => ({ aux: s.p === '3s' ? 'has' : 'have', rest: ['been able to ' + v.base] }) },
+  md_willhaveto: { name: 'Obligation in the future: will have to', it: 'dovrò fare · non dovrò fare (non sarà necessario)', lv: 'S', md: 1, people: 1,
+    formula: ['soggetto + will have to + forma base', "soggetto + won't have to + forma base", 'Will + soggetto + have to + forma base ?'],
+    note: ['must non ha il futuro (mai «will must»): si usa will have to.', 'Dopo will sempre have to, mai «has to».'],
+    build: (v, s) => ({ aux: 'will', rest: ['have to ' + v.base] }) },
+  md_allowed: { name: 'Permission: be allowed to', it: 'ho il permesso di fare · mi è permesso (presente, passato, futuro)', lv: 'S', md: 1, people: 1, nobe: 1, mods: ['present', 'past', 'future'], chip: m => 'tempo: ' + m.toUpperCase(),
+    formula: ['soggetto + am / is / are · was / were · will be + allowed to + forma base', "soggetto + isn't / aren't · wasn't / weren't · won't be + allowed to + forma base", 'Is / Are · Was / Were + soggetto + allowed to…?  ·  Will + soggetto + be allowed to…?'],
+    note: ['È il verbo be che cambia tempo; «allowed to» resta uguale.', 'Serve quando can non ha la forma: I was allowed to stay · We will be allowed to leave.'],
+    build: (v, s, m) => m === 'past' ? { aux: BE_PAST[s.p], rest: ['allowed to ' + v.base] } : m === 'future' ? { aux: 'will', rest: ['be allowed to ' + v.base] } : { aux: BE_PRES[s.p], rest: ['allowed to ' + v.base] } },
+  md_ought: { name: 'Ought to · had better', it: 'dovrei fare · farei meglio a fare', lv: 'S', md: 1, people: 1, pols: ['aff', 'neg'], mods: ['ought to', 'had better'],
+    formula: ['soggetto + ought to + forma base  ·  soggetto + had better + forma base', 'soggetto + ought not to + forma base  ·  soggetto + had better not + forma base'],
+    note: ['Dopo ought c\'è to; dopo had better no.', "had better si contrae in 'd better: You'd better go. Nella negativa not va dopo better: had better not."],
+    build: (v, s, m) => m === 'had better' ? { custom: { aff: ['had better ' + v.base, "'d better " + v.base], neg: ['had better not ' + v.base, "'d better not " + v.base] } } : { custom: { aff: ['ought to ' + v.base], neg: ['ought not to ' + v.base, "oughtn't to " + v.base] } } },
+  md_needto: { name: "Need to · don't need to", it: 'devo, ho bisogno di fare · non c\'è bisogno che faccia', lv: 'S', md: 1, people: 1,
+    formula: ['soggetto + need to / needs to + forma base', "soggetto + don't / doesn't + need to + forma base", 'Do / Does + soggetto + need to + forma base ?'],
+    note: ['need to è un verbo regolare: he needs to, she doesn\'t need to, Do you need to…?'],
+    build: (v, s) => HAVE_TO(v, s, 'need') },
+  md_shouldhave: { name: 'Should have + past participle', it: 'avrei dovuto fare · non avrei dovuto fare (rimprovero, rimpianto)', lv: 'S', md: 1, people: 1, pols: ['aff', 'neg'], wantpp: 1,
+    formula: ['soggetto + should have + participio passato', "soggetto + shouldn't have + participio passato"],
+    note: ['Dopo should sempre have, mai «has».', 'Dopo have ci vuole il participio (terza forma): should have gone, non «should have went».'],
+    build: (v, s) => ({ aux: 'should', rest: ppOf(v).map(x => 'have ' + x) }) },
+  md_ded: { name: 'Deduction: present', it: 'deve essere · non può essere · potrebbe essere (deduzione sul presente)', lv: 'S', md: 1, pols: ['aff'], mods: ['must', "can't", 'might'],
+    formula: ["soggetto + must / can't / might + forma base"],
+    note: ['must = sono sicuro di sì · can\'t = sono sicuro di no (non «mustn\'t») · might = forse.', 'Sempre forma base, senza to e senza -s.'],
+    build: (v, s, m) => ({ custom: { aff: m === "can't" ? ["can't " + v.base, 'cannot ' + v.base, 'can not ' + v.base] : [m + ' ' + v.base] } }) },
+  md_dedpast: { name: 'Deduction: past', it: 'deve aver fatto · non può aver fatto · potrebbe aver fatto', lv: 'S', md: 1, pols: ['aff'], mods: ['must', "can't", 'might'], wantpp: 1,
+    formula: ["soggetto + must / can't / might + have + participio passato"],
+    note: ['Dopo il modale sempre have (mai «has»), poi il participio: must have gone, can\'t have seen.', 'La negativa di must have è can\'t have, non «mustn\'t have».'],
+    build: (v, s, m) => ({ custom: { aff: [].concat.apply([], (m === "can't" ? ["can't", 'cannot', 'can not'] : [m]).map(mm => ppOf(v).map(x => mm + ' have ' + x))) } }) }
+});
+const ORDER_MF = ['md_can', 'md_must', 'md_haveto', 'md_hadto', 'md_should'];
+const ORDER_MS = ORDER_MF.concat(['md_could', 'md_willable', 'md_ppable', 'md_willhaveto', 'md_allowed', 'md_needto', 'md_ought', 'md_shouldhave', 'md_ded', 'md_dedpast']);
+const FOCUS_MD = ['reg', 'irr', 'es', 'ies', 'e', 'dbl', 'abc', 'have', 'dogo', 'vy'];
+const FOCUS_MDPP = ['abc', 'abb', 'aaa', 'ies', 'dbl', 'be', 'dogo', 'reg', 'abc', 'e'];
+const focusOf = tid => FOCUS[tid] || (TENSES[tid].pass ? FOCUS_PASS : TENSES[tid].wantpp ? FOCUS_MDPP : FOCUS_MD);
 const ORDER_PASS = ['pv_ps', 'pv_past', 'pv_pp', 'pv_pc', 'pv_pastc', 'pv_pastp', 'pv_will', 'pv_goingto', 'pv_modal'];
 const FOCUS_PASS = ['abc', 'abb', 'aaa', 'ies', 'dbl', 'e', 'reg', 'abc', 'nodbl', 'es'];
 const ORDER_F = ['ps', 'pc', 'past', 'goingto', 'will', 'pp'];
@@ -408,6 +480,7 @@ function forms(tid, v, s, pol, modal) {
   const b = TENSES[tid].build(v, s, modal), S = s.t, all = [];
   let main = '', alt = '';
   const add = x => { if (all.indexOf(x) < 0) all.push(x); };
+  if (b.custom) { (b.custom[pol] || []).forEach(x => add(x.charAt(0) === "'" ? S + x : join(S, x))); return { main: all[0], alt: all[1] && s.pro ? all[1] : (all[1] && all[1].indexOf("'d better") < 0 ? all[1] : ''), all, b }; }
   const contrOK = a => CONTR[a] && (s.pro || (a !== 'are' && a !== 'have' && a !== 'am'));   // the students're / 've: no
   if (pol === 'aff') {
     if (b.simple) { b.simple.forEach(x => add(join(S, x))); main = all[0]; alt = all[1] || ''; }
@@ -448,6 +521,37 @@ function diagnose(item, answer) {
   const subj = norm(s.t), startsSubj = a.indexOf(subj) === 0;
   if (pol === 'q' && startsSubj) return 'Nella domanda l\'ausiliare va prima del soggetto.';
   if (pol !== 'q' && !startsSubj && a.indexOf(subj.split(' ')[0]) !== 0) return 'Comincia dal soggetto: «' + s.t + '».';
+  if (T.md) {
+    const puri = ['md_can', 'md_must', 'md_should', 'md_could', 'md_ded', 'md_dedpast', 'md_shouldhave'].indexOf(item.tid) >= 0;
+    if (puri && /\b(do|does|did|don't|doesn't|didn't)\b/.test(a)) return 'I modali non usano do / does / did: fanno la negativa e la domanda da soli.';
+    if (/\b(can|can't|cannot|must|mustn't|should|shouldn't|could|couldn't|might|will|won't|better|better not)\s+to\b/.test(a)) return 'Dopo questo modale il verbo è alla forma base, senza to.';
+    if (/\b(cans|musts|shoulds|coulds|mights)\b/.test(a)) return 'I modali non prendono mai la -s.';
+    if (/will (can|must)|\bmusted\b|\bcanned\b/.test(a)) return item.tid === 'md_willable' ? 'can non ha il futuro: will be able to.' : item.tid === 'md_willhaveto' ? 'must non ha il futuro: will have to.' : 'Questo modale non ha questa forma: serve la parafrasi.';
+    if (item.tid === 'md_haveto' || item.tid === 'md_needto') {
+      const w = item.tid === 'md_haveto' ? 'have' : 'need';
+      if (/\b(hasn't|haven't|have not|has not|needn't)\b/.test(a) && item.tid === 'md_haveto') return 'have to fa la negativa con don\'t / doesn\'t: ' + (s.p === '3s' ? "doesn't" : "don't") + ' have to.';
+      if (pol === 'q' && /^(has|have)\b/.test(a) && item.tid === 'md_haveto') return 'La domanda si fa con Do / Does: ' + (s.p === '3s' ? 'Does' : 'Do') + ' … have to…?';
+      if (pol === 'aff' && s.p === '3s' && new RegExp('\\b' + w + ' to\\b').test(a)) return 'Terza persona: ' + (w === 'have' ? 'has' : 'needs') + ' to.';
+      if (pol !== 'aff' && /\b(has|needs) to\b/.test(a)) return 'Dopo do / does il verbo torna alla forma base: ' + w + ' to.';
+      if (!/\bto\b/.test(a)) return 'Manca «to»: ' + w + ' to + forma base.';
+    }
+    if (item.tid === 'md_hadto') {
+      if (/didn't had|did .*\bhad to\b/.test(a)) return 'Dopo did / didn\'t si torna a have to (forma base).';
+      if (/\bmust\b|mustn't/.test(a)) return 'must non ha il passato: si usa had to / didn\'t have to.';
+      if (pol === 'neg' && /hadn't/.test(a)) return 'La negativa di had to è didn\'t have to.';
+    }
+    if (item.tid === 'md_willable' && !/be able to/.test(a)) return 'Dopo will serve be: will be able to + forma base.';
+    if (item.tid === 'md_ppable' && !/been able to/.test(a)) return 'Serve been: have / has been able to + forma base.';
+    if (item.tid === 'md_willhaveto' && /has to/.test(a)) return 'Dopo will sempre have to, mai «has to».';
+    if (item.tid === 'md_allowed') { if (!/allowed to/.test(a)) return 'Serve «allowed to» dopo il verbo be.'; if (item.modal === 'future' && !/be allowed/.test(a)) return 'Al futuro: will be allowed to.'; }
+    if (item.tid === 'md_ought') { if (item.modal === 'ought to' && !/ought/.test(a)) return 'Qui devi usare ought to.'; if (item.modal === 'had better' && !/better/.test(a)) return 'Qui devi usare had better.'; if (item.modal === 'ought to' && !/\bto\b/.test(a)) return 'Dopo ought ci vuole to.'; if (pol === 'neg' && /not better|n't better/.test(a)) return 'not va dopo better: had better not.'; }
+    if ((item.tid === 'md_ded' || item.tid === 'md_dedpast') && /mustn't/.test(a)) return 'Per dire «non può essere» si usa can\'t, non mustn\'t.';
+    if ((item.tid === 'md_ded' || item.tid === 'md_dedpast') && a.indexOf(norm(item.modal)) < 0 && !(item.modal === "can't" && /cannot|can not/.test(a))) return 'Qui devi usare ' + item.modal + '.';
+    if (T.wantpp && /\bhas\b/.test(a)) return 'Dopo un modale sempre have, mai «has».';
+    if (T.wantpp && !/\bhave\b|'ve\b/.test(a)) return 'Manca have: modale + have + participio passato.';
+    if (!T.wantpp && has(s3(base)) && s3(base) !== base && base !== 'be') return 'Dopo un modale il verbo resta alla forma base, senza -s.';
+    if (!T.wantpp && (pastOf(v).some(x => x !== base && has(x)) || ing(base).some(has))) return 'Qui il verbo va alla forma base: ' + base + '.';
+  }
   if (T.pass) {
     const be = ['am', 'is', 'are', 'was', 'were', 'be', 'been', 'being', "isn't", "aren't", "wasn't", "weren't"];
     if (has('did') || has("didn't") || has('do') || has('does') || has("don't") || has("doesn't")) return 'Nel passivo non si usa do / does / did: la negativa e la domanda si fanno con be.';
@@ -497,7 +601,7 @@ function diagnose(item, answer) {
     if (item.tid === 'ppc' && !has('been')) return 'Manca «been»: have / has + been + -ing.';
   }
   // passato / participio
-  const vuolePP = ['pp', 'pastp', 'wouldhave'].indexOf(item.tid) >= 0 || !!T.pass, vuolePast = item.tid === 'past' && pol === 'aff';
+  const vuolePP = ['pp', 'pastp', 'wouldhave'].indexOf(item.tid) >= 0 || !!T.pass || !!T.wantpp, vuolePast = item.tid === 'past' && pol === 'aff';
   if (vuolePP || vuolePast) {
     const giuste = vuolePP ? ppOf(v) : pastOf(v);
     if (!v.reg && (has(base + 'ed') || has(base + 'd'))) return 'È un verbo irregolare: ' + base + ' · ' + v.past + ' · ' + v.pp + '.';
@@ -525,6 +629,7 @@ function okVerb(tid, v) {
   if (T.pass) return !!PASSIVE[v.base] && !(T.contp && v.stato);
   if (v.po) return false;
   if (v.solops) return tid === 'ps';
+  if (T.md && (v.soloit && T.people || (T.nobe && v.base === 'be'))) return false;
   if (T.cont && (v.stato || v.base === 'be')) return false;
   if (v.base === 'be' && tid === 'usedto') return true;
   return true;
@@ -544,7 +649,7 @@ function pickVerb(tid, tag, recenti, usati) {
 }
 function pickSubj(tid, v, pol, giaUsati) {
   if (v.soloit) return SUBJ.find(x => x.it);
-  let pool = SUBJ.filter(x => !x.it || v.it_ok).filter(x => !(x.noneg && pol === 'neg'));
+  let pool = SUBJ.filter(x => !x.it || (v.it_ok && !TENSES[tid].people)).filter(x => !(x.noneg && pol === 'neg'));
   // con be e have got: mai due volte lo stesso soggetto nella serie, e persone diverse (I, you, terza, plurale)
   if (giaUsati && (v.base === 'be' || v.base === 'have got')) {
     const liberi = pool.filter(x => giaUsati.indexOf(v.base + '|' + x.t) < 0 && !x.it);
@@ -559,7 +664,7 @@ function pickSubj(tid, v, pol, giaUsati) {
   return rnd(pool);
 }
 function makeItem(tid, pol, recenti, usati, tag, sogg) {
-  const T = TENSES[tid], v = pickVerb(tid, tag || rnd(FOCUS[tid] || FOCUS_PASS), recenti, usati);
+  const T = TENSES[tid], v = pickVerb(tid, tag || rnd(focusOf(tid)), recenti, usati);
   const s = T.pass ? rnd(PASSIVE[v.base]) : pickSubj(tid, v, pol, sogg), modal = T.mods ? rnd(T.mods) : T.modal ? rnd(MODALS) : null;
   return { tid, pol, v, s, modal, f: forms(tid, v, s, pol, modal), key: tid + '|' + pol };
 }
@@ -567,7 +672,7 @@ function makeItem(tid, pol, recenti, usati, tag, sogg) {
 function polsOf(tid) { return TENSES[tid].pols || ['aff', 'neg', 'q']; }
 function makeSession(tids, n, recenti, combos) {
   const out = [], usati = [], sogg = [];
-  const giro = {}; tids.forEach(t => { giro[t] = shuffle((FOCUS[t] || FOCUS_PASS).filter((x, i, a) => a.indexOf(x) === i)); });
+  const giro = {}; tids.forEach(t => { giro[t] = shuffle(focusOf(t).filter((x, i, a) => a.indexOf(x) === i)); });
   // un tempo solo che ha un suo piano (present simple, past simple): tutti i tipi di verbo in tutte e tre le forme
   const T0 = tids.length === 1 && !(combos && combos.length) ? TENSES[tids[0]] : null;
   if (T0 && T0.plan) {
@@ -582,7 +687,7 @@ function makeSession(tids, n, recenti, combos) {
     let tid, pol;
     if (combos && combos.length) { const c = combos[i % combos.length].split('|'); tid = c[0]; pol = c[1]; }
     else { tid = tids[i % tids.length]; const pp = polsOf(tid); pol = pp[Math.floor(i / tids.length) % pp.length]; }
-    const g = giro[tid] || FOCUS[tid] || FOCUS_PASS; const tag = g[Math.floor(i / tids.length) % g.length];
+    const g = giro[tid] || focusOf(tid); const tag = g[Math.floor(i / tids.length) % g.length];
     const it = makeItem(tid, pol, recenti, usati, tag, sogg);
     usati.push(it.v.base); out.push(it);
   }
@@ -590,7 +695,7 @@ function makeSession(tids, n, recenti, combos) {
 }
 
 
-const LV = 'F', ORDER_A = ORDER_F, ORDER_P = LV === 'S' ? ORDER_PASS : [], ORDER = ORDER_A.concat(ORDER_P), N_ONE = 12, N_MIX = 15;
+const LV = 'F', ORDER_A = ORDER_F, ORDER_M = LV === 'S' ? ORDER_MS : ORDER_MF, ORDER_P = LV === 'S' ? ORDER_PASS : [], ORDER = ORDER_A.concat(ORDER_M, ORDER_P), N_ONE = 12, N_MIX = 15;
 const SK = 'tenselab_' + LV + '_v1';
 let ST = { best: {}, sel: [], err: {}, recent: [], hideIt: false };
 try { const s = JSON.parse(localStorage.getItem(SK) || 'null'); if (s && typeof s === 'object') ST = Object.assign(ST, s); } catch (e) {}
@@ -613,6 +718,7 @@ function goHome() {
   };
   const g = document.getElementById('grid'); let h = ORDER_A.map(tile).join('');
   document.getElementById('gridP').innerHTML = ORDER_P.map(tile).join('');
+  document.getElementById('gridM').innerHTML = ORDER_M.map(tile).join('');
   document.getElementById('selP').classList.toggle('hidden', !ORDER_P.length);
   const w = weak();
   if (w.length) h += '<div class="tile weak"><div class="hd"><div class="nm">I miei punti deboli</div></div><div class="itl">' + w.length + (w.length === 1 ? ' forma che hai sbagliato' : ' forme che hai sbagliato') + ' più volte: ' + esc(w.slice(0, 4).map(k => TENSES[k.split('|')[0]].name + ' ' + POL[k.split('|')[1]][0]).join(' · ')) + (w.length > 4 ? '…' : '') + '</div><div class="ft"><button class="btn sm" onclick="startWeak()">▶ Allenati su questi</button></div></div>';
@@ -624,13 +730,13 @@ function goHome() {
   view('home');
 }
 function tog(tid) { const i = ST.sel.indexOf(tid); if (i >= 0) ST.sel.splice(i, 1); else ST.sel.push(tid); save(); goHome(); }
-function selAll(k) { ST.sel = k === 'a' ? ST.sel.filter(t => ORDER_P.indexOf(t) >= 0).concat(ORDER_A) : k === 'p' ? ST.sel.filter(t => ORDER_A.indexOf(t) >= 0).concat(ORDER_P) : []; save(); goHome(); }
+function selAll(k) { const G3 = { a: ORDER_A, m: ORDER_M, p: ORDER_P }[k]; ST.sel = G3 ? ST.sel.filter(t => G3.indexOf(t) < 0).concat(G3) : []; save(); goHome(); }
 function toggleIt() { ST.hideIt = !ST.hideIt; save(); document.getElementById('btnIt').textContent = ST.hideIt ? "Mostra l'italiano" : "Nascondi l'italiano"; if (!document.getElementById('home').classList.contains('hidden')) goHome(); else if (G && !document.getElementById('play').classList.contains('hidden')) paintIt(); }
 
 /* ---- schema ---- */
 function schemeHtml(tid) {
-  const T = TENSES[tid], ex = EXAMPLES[tid] || [['she', 'work'], ['they', 'study']];
-  return ['aff', 'neg', 'q'].map((pol, i) => {
+  const T = TENSES[tid], ex = EXAMPLES[tid] || (T.mods ? T.mods.map(m => ['she', T.wantpp ? 'go' : 'work', m]) : T.wantpp ? [['she', 'go'], ['they', 'study']] : [['she', 'work'], ['they', 'study']]);
+  return polsOf(tid).map((pol, i) => {
     const es = ex.map(e => { const v = VERBS.find(x => x.base === e[1]), s = SUBJ.find(x => x.t === e[0]) || PASSIVE[e[1]].find(x => x.t === e[0]); return show(forms(tid, v, s, pol, e[2]).main, pol); });
     return '<div class="frow"><div class="sign ' + pol + '">' + POL[pol][0] + '</div><div><div class="fm">' + esc(T.formula[i]) + '</div><div class="ex">' + es.map(esc).join(' &nbsp;·&nbsp; ') + '</div></div></div>';
   }).join('');
@@ -667,7 +773,7 @@ function paint() {
   const sg = document.getElementById('pSign'); sg.className = 'sign ' + it.pol; sg.textContent = POL[it.pol][0];
   document.getElementById('pForm').textContent = POL[it.pol][1];
   document.getElementById('pS').textContent = it.s.t; document.getElementById('pV').textContent = it.v.base;
-  const pm = document.getElementById('pM'); pm.textContent = it.modal ? 'con ' + it.modal.toUpperCase() : ''; pm.classList.toggle('hidden', !it.modal);
+  const pm = document.getElementById('pM'); pm.textContent = it.modal ? (TENSES[it.tid].chip ? TENSES[it.tid].chip(it.modal) : 'con ' + it.modal.toUpperCase()) : ''; pm.classList.toggle('hidden', !it.modal);
   paintIt();
   const inp = document.getElementById('inp'); inp.value = ''; inp.className = 'inp'; inp.readOnly = false;
   document.getElementById('fb').innerHTML = ''; document.getElementById('btnGo').textContent = 'Controlla';
