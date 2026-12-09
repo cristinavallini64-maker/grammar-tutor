@@ -407,10 +407,11 @@ Object.assign(TENSES, {
     formula: ['soggetto + should + forma base', "soggetto + shouldn't (should not) + forma base", 'Should + soggetto + forma base ?'],
     note: ['should è uguale per tutte le persone e vuole la forma base senza to.', 'Non usa do: Should I…? · shouldn\'t.'],
     build: (v, s) => ({ aux: 'should', rest: [v.base] }) },
-  md_could: { name: "Ability in the past: could · was able to", it: 'sapevo fare · potevo fare · sono riuscito a fare (il passato di can)', lv: 'S', md: 1, people: 1, nobe: 1,
-    formula: ['soggetto + could + forma base  ·  soggetto + was / were able to + forma base', "soggetto + couldn't + forma base  ·  soggetto + wasn't / weren't able to + forma base", 'Could + soggetto + forma base ?  ·  Was / Were + soggetto + able to + forma base ?'],
-    note: ['Al passato vanno bene tutte e due: could e was / were able to. Qui puoi scrivere quella che vuoi.', 'La differenza: could = un\'abilità in generale (I could swim when I was five). Per dire che una volta precisa ci sei riuscito si usa was / were able to (o managed to): The door was locked, but I was able to open it. Nella negativa non c\'è differenza: couldn\'t = wasn\'t able to.', 'could è uguale per tutte le persone e non usa did (mai «didn\'t can»); con be able to cambia be: was / were.'],
-    build: (v, s) => ({ aux: 'could', rest: [v.base] }), also: (v, s) => ({ aux: BE_PAST[s.p], rest: ['able to ' + v.base] }) },
+  md_could: { name: "Ability in the past: could · was able to · managed to", it: 'sapevo fare · potevo fare · sono riuscito a fare (il passato di can)', lv: 'S', md: 1, people: 1, nobe: 1,
+    formula: ['soggetto + could + forma base  ·  was / were able to + forma base  ·  managed to + forma base', "soggetto + couldn't + forma base  ·  wasn't / weren't able to + forma base  ·  didn't manage to + forma base", 'Could + soggetto + forma base ?  ·  Was / Were + soggetto + able to… ?  ·  Did + soggetto + manage to… ?'],
+    note: ['Al passato le forme sono tre: could, was / were able to, managed to. Qui puoi scrivere quella che vuoi: vanno bene tutte.', 'La differenza: could = un\'abilità in generale (I could swim when I was five). Per dire che una volta precisa ci sei riuscito si usa was / were able to oppure managed to: The door was locked, but I was able to open it / I managed to open it (non «I could open it»). Nella negativa non c\'è differenza: couldn\'t = wasn\'t able to = didn\'t manage to.', 'could non usa did (mai «didn\'t can»); con be able to cambia be (was / were); manage to è un verbo regolare: managed to, didn\'t manage to, Did you manage to…?'],
+    build: (v, s) => ({ aux: 'could', rest: [v.base] }),
+    also: (v, s) => [{ aux: BE_PAST[s.p], rest: ['able to ' + v.base] }, { simple: ['managed to ' + v.base], aux: 'did', rest: ['manage to ' + v.base] }] },
   md_willable: { name: 'Ability in the future: will be able to', it: 'saprò fare · potrò fare, riuscirò a fare', lv: 'S', md: 1, people: 1, nobe: 1,
     formula: ['soggetto + will be able to + forma base', "soggetto + won't be able to + forma base", 'Will + soggetto + be able to + forma base ?'],
     note: ['can non ha il futuro (mai «will can»): si usa be able to.', 'Dopo will c\'è be, forma base: will be able to.'],
@@ -501,7 +502,7 @@ function join() { return Array.prototype.slice.call(arguments).filter(Boolean).j
 function forms(tid, v, s, pol, modal) {
   const f = forms1(TENSES[tid].build(v, s, modal), s, pol), T = TENSES[tid];
   // tempi con due forme ugualmente giuste (could / was able to): si accettano tutte e due e si mostra l'altra come alternativa
-  if (T.also) { const g = forms1(T.also(v, s, modal), s, pol); g.all.forEach(x => { if (f.all.indexOf(x) < 0) f.all.push(x); }); f.alt = g.main; }
+  if (T.also) { const alts = []; [].concat(T.also(v, s, modal)).forEach(bb => { const g = forms1(bb, s, pol); g.all.forEach(x => { if (f.all.indexOf(x) < 0) f.all.push(x); }); alts.push(g.main); }); f.alt = alts[0]; f.alts = alts; }
   return f;
 }
 function forms1(b, s, pol) {
@@ -768,11 +769,11 @@ function toggleIt() { ST.hideIt = !ST.hideIt; save(); document.getElementById('b
 function schemeHtml(tid) {
   const T = TENSES[tid], ex = EXAMPLES[tid] || (T.mods ? T.mods.map(m => ['she', T.wantpp ? 'go' : 'work', m]) : T.wantpp ? [['she', 'go'], ['they', 'study']] : [['she', 'work'], ['they', 'study']]);
   return polsOf(tid).map((pol, i) => {
-    const es = ex.map(e => { const v = VERBS.find(x => x.base === e[1]), s = SUBJ.find(x => x.t === e[0]) || PASSIVE[e[1]].find(x => x.t === e[0]); return show(forms(tid, v, s, pol, e[2]).main, pol); });
+    const es = ex.map(e => { const v = VERBS.find(x => x.base === e[1]), s = SUBJ.find(x => x.t === e[0]) || PASSIVE[e[1]].find(x => x.t === e[0]); const f = forms(tid, v, s, pol, e[2]); return [f.main].concat(f.alts || []).map(x => show(x, pol)).join(' / '); });
     return '<div class="frow"><div class="sign ' + pol + '">' + POL[pol][0] + '</div><div><div class="fm">' + esc(T.formula[i]) + '</div><div class="ex">' + es.map(esc).join(' &nbsp;·&nbsp; ') + '</div></div></div>';
   }).join('');
 }
-const EXAMPLES = { ps: [['she', 'work'], ['he', 'be'], ['they', 'have got']], pc: [['she', 'work'], ['I', 'write'], ['they', 'run']], past: [['she', 'work'], ['we', 'go'], ['he', 'be']], will: [['she', 'work'], ['they', 'be']], goingto: [['she', 'work'], ['I', 'go']], pp: [['she', 'work'], ['they', 'go'], ['he', 'write']], pastc: [['she', 'work'], ['they', 'swim']], usedto: [['she', 'work'], ['they', 'be']], ppc: [['she', 'work'], ['they', 'run']], pastp: [['she', 'work'], ['they', 'go']], would: [['she', 'work'], ['they', 'be']], wouldhave: [['she', 'work'], ['they', 'go']],
+const EXAMPLES = { ps: [['she', 'work'], ['he', 'be'], ['they', 'have got']], pc: [['she', 'work'], ['I', 'write'], ['they', 'run']], past: [['she', 'work'], ['we', 'go'], ['he', 'be']], will: [['she', 'work'], ['they', 'be']], goingto: [['she', 'work'], ['I', 'go']], pp: [['she', 'work'], ['they', 'go'], ['he', 'write']], pastc: [['she', 'work'], ['they', 'swim']], usedto: [['she', 'work'], ['they', 'be']], ppc: [['she', 'work'], ['they', 'run']], pastp: [['she', 'work'], ['they', 'go']], would: [['she', 'work'], ['they', 'be']], wouldhave: [['she', 'work'], ['they', 'go']], md_could: [['she', 'swim']],
   pv_ps: [['the room', 'clean'], ['two languages', 'speak']], pv_past: [['the bridge', 'build'], ['the paintings', 'steal']], pv_pc: [['the road', 'repair'], ['the reports', 'write']], pv_pastc: [['the match', 'watch'], ['the boxes', 'carry']],
   pv_pp: [['my bike', 'steal'], ['the results', 'publish']], pv_pastp: [['the flight', 'cancel'], ['the old computers', 'sell']], pv_will: [['the parcel', 'deliver'], ['the results', 'publish']], pv_goingto: [['the bridge', 'build'], ['the old cables', 'replace']],
   pv_modal: [['the door', 'keep', 'must'], ['plastic bottles', 'recycle', 'can'], ['helmets', 'wear', 'should']] };
@@ -822,14 +823,14 @@ function enter() {
   G.marks[G.i] = good;
   if (good) {
     G.ok++; inp.className = 'inp ok';
-    const altra = it.f.alt ? (norm(a) === norm(it.f.alt) ? it.f.main : it.f.alt) : '';
-    fb.innerHTML = '<span class="good">✓ Giusto.</span>' + (altra && norm(altra) !== norm(a) ? ' <span class="also">Si può dire anche: ' + esc(show(altra, it.pol)) + '</span>' : '');
+    const altre = [it.f.main].concat(it.f.alts || (it.f.alt ? [it.f.alt] : [])).filter(x => x && norm(x) !== norm(a)).slice(0, 2);
+    fb.innerHTML = '<span class="good">✓ Giusto.</span>' + (altre.length ? ' <span class="also">Si può dire anche: ' + altre.map(x => esc(show(x, it.pol))).join(' · ') + '</span>' : '');
     if (G.mode === 'weak' && ST.err[it.key] > 0) { ST.err[it.key]--; save(); }
   } else {
     G.bad++; inp.className = 'inp no'; G.again.push(it);
     if (G.round === 1) { G.wrong.push({ it: it, a: a }); ST.err[it.key] = (ST.err[it.key] || 0) + 1; save(); }
     const why = diagnose(it, a);
-    fb.innerHTML = '<div class="right">' + esc(show(it.f.main, it.pol)) + '</div>' + (it.f.alt ? '<div class="also">oppure: ' + esc(show(it.f.alt, it.pol)) + '</div>' : '') + (why ? '<div class="why">' + esc(why) + '</div>' : '');
+    fb.innerHTML = '<div class="right">' + esc(show(it.f.main, it.pol)) + '</div>' + ((it.f.alts || (it.f.alt ? [it.f.alt] : [])).length ? '<div class="also">oppure: ' + (it.f.alts || [it.f.alt]).map(x => esc(show(x, it.pol))).join(' · ') + '</div>' : '') + (why ? '<div class="why">' + esc(why) + '</div>' : '');
     document.getElementById('btnScheme').classList.remove('hidden');
   }
   document.getElementById('btnGo').textContent = 'Avanti →';
