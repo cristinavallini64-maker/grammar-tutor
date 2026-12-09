@@ -247,7 +247,8 @@ function tags(v) {
   if (!t.length) t.push('reg');
   return t;
 }
-VERBS.forEach(v => { v.tags = tags(v); v.stato = /\bs\b/.test(v.opt); v.it_ok = /it/.test(v.opt); v.soloit = /soloit/.test(v.opt); v.po = /\bpo\b/.test(v.opt); });
+VERBS.push({ base: 'have got', it: 'avere, possedere', past: 'had', pp: 'had', reg: false, opt: 'solops' });
+VERBS.forEach(v => { v.tags = v.base === 'have got' ? ['havegot'] : tags(v); v.stato = /\bs\b/.test(v.opt); v.it_ok = /it/.test(v.opt); v.soloit = /soloit/.test(v.opt); v.po = /\bpo\b/.test(v.opt); v.solops = /solops/.test(v.opt); });
 
 /* ---- SOGGETTI ---- p: 1s (I) · 2 (you) · 3s · pl ---- */
 const SUBJ = [
@@ -290,16 +291,18 @@ const CONTR = { am: "'m", is: "'s", are: "'re", have: "'ve", has: "'s", had: "'d
    Ogni tempo dice quale ausiliare usa e che cosa viene dopo. "semplice" = l'affermativa non ha ausiliare. */
 const TENSES = {
   ps: { name: 'Present simple', it: 'faccio · (di solito, sempre, ogni giorno)', lv: 'F',
-    formula: ['soggetto + verbo (+ -s / -es alla terza persona)', "soggetto + don't / doesn't + forma base", 'Do / Does + soggetto + forma base ?'],
-    note: ['Terza persona (he, she, it): -s. Dopo -s, -sh, -ch, -x, -o si aggiunge -es: watches, goes, fixes.', 'Consonante + y → -ies: studies, carries. Vocale + y → solo -s: plays, enjoys.', "Dopo don't / doesn't / do / does il verbo torna alla forma base: she doesn't work (non «works»).", "be non usa do: I am, he is, they are · he isn't · Is he…?  ·  have → has."],
-    build: (v, s) => v.base === 'be' ? { aux: BE_PRES[s.p], rest: [''] } : { simple: s.p === '3s' ? [s3(v.base)] : [v.base], aux: s.p === '3s' ? 'does' : 'do', rest: [v.base] } },
+    formula: ['soggetto + verbo (+ -s / -es alla terza persona)  ·  be: am / is / are  ·  have got: have / has got', "soggetto + don't / doesn't + forma base  ·  be: isn't / aren't  ·  haven't / hasn't got", 'Do / Does + soggetto + forma base ?  ·  Am / Is / Are + soggetto ?  ·  Have / Has + soggetto + got ?'],
+    note: ['Attenzione a che verbo hai davanti. I verbi comuni fanno negativa e domanda con do / does. be fa da solo: he isn\'t, Is he…? (mai «doesn\'t be»). have got fa da solo con have / has: she hasn\'t got, Has she got…? Invece have senza got usa do / does: she doesn\'t have.', 'Terza persona (he, she, it): -s. Dopo -s, -sh, -ch, -x, -o si aggiunge -es: watches, goes, fixes.', 'Consonante + y → -ies: studies, carries. Vocale + y → solo -s: plays, enjoys.', "Dopo don't / doesn't / do / does il verbo torna alla forma base: she doesn't work (non «works»).", "be non usa do: I am, he is, they are · he isn't · Is he…?  ·  have → has."],
+    n: 18, plan: pol => [[pol, 'be'], [pol, 'be'], [pol, 'havegot'], [pol, '*'], [pol, '*'], [pol, '*']], planTags: ['es', 'ies', 'vy', 'have', 'dogo', 'reg', 'irr', 'es', 'ies'],
+    build: (v, s) => v.base === 'be' ? { aux: BE_PRES[s.p], rest: [''] } : v.base === 'have got' ? { aux: s.p === '3s' ? 'has' : 'have', rest: ['got'] } : { simple: s.p === '3s' ? [s3(v.base)] : [v.base], aux: s.p === '3s' ? 'does' : 'do', rest: [v.base] } },
   pc: { name: 'Present continuous', it: 'sto facendo · (adesso, in questo periodo)', lv: 'F', cont: 1,
     formula: ['soggetto + am / is / are + verbo in -ing', "soggetto + am not / isn't / aren't + verbo in -ing", 'Am / Is / Are + soggetto + verbo in -ing ?'],
     note: ['Verbo che finisce in -e: la -e cade → making, writing, dancing (ma see → seeing).', 'Una vocale + una consonante, con accento alla fine: la consonante raddoppia → stopping, running, beginning, travelling.', 'Non raddoppiano: opening, visiting, listening (accento all\'inizio) · raining, cleaning (due vocali) · fixing, playing.', '-ie → -ying: lie → lying, die → dying.'],
     build: (v, s) => ({ aux: BE_PRES[s.p], rest: ing(v.base) }) },
   past: { name: 'Past simple', it: 'ho fatto / feci · (ieri, nel 2020, due giorni fa)', lv: 'F',
     formula: ['soggetto + verbo al passato (-ed o forma irregolare)', "soggetto + didn't + forma base", 'Did + soggetto + forma base ?'],
-    note: ['Regolari: -ed. Con -e finale solo -d: lived, danced. Consonante + y → -ied: studied, tried (ma played, stayed).', 'Raddoppio come per -ing: stopped, planned, travelled, preferred. Non raddoppiano: opened, visited, rained, fixed.', "Dopo didn't / did il verbo torna alla forma base: she didn't go (non «didn't went»).", "be non usa did: I / he / she / it was · you / we / they were · wasn't / weren't · Was he…?"],
+    note: ['Attenzione a che verbo hai davanti: be fa da solo (was / were, wasn\'t, Were they…?), tutti gli altri usano did nella negativa e nella domanda. Mai «didn\'t be» o «did was».', 'Regolari: -ed. Con -e finale solo -d: lived, danced. Consonante + y → -ied: studied, tried (ma played, stayed).', 'Raddoppio come per -ing: stopped, planned, travelled, preferred. Non raddoppiano: opened, visited, rained, fixed.', "Dopo didn't / did il verbo torna alla forma base: she didn't go (non «didn't went»).", "be non usa did: I / he / she / it was · you / we / they were · wasn't / weren't · Was he…?"],
+    n: 18, plan: pol => [[pol, 'be'], [pol, 'be'], [pol, 'abc'], [pol, 'abb'], [pol, '*'], [pol, '*']], planTags: ['e', 'ies', 'vy', 'dbl', 'nodbl', 'aaa', 'reg', 'dogo', 'have'],
     build: (v, s) => v.base === 'be' ? { aux: BE_PAST[s.p], rest: [''] } : { simple: pastOf(v), aux: 'did', rest: [v.base] } },
   will: { name: 'Future: will', it: 'farò · (previsioni, decisioni del momento, promesse)', lv: 'F',
     formula: ['soggetto + will + forma base', "soggetto + won't (will not) + forma base", 'Will + soggetto + forma base ?'],
@@ -384,9 +387,9 @@ const ORDER_S = ['ps', 'pc', 'past', 'pastc', 'usedto', 'pp', 'ppc', 'pastp', 'g
 
 /* ---- quali difficoltà far uscire in ogni tempo ---- */
 const FOCUS = {
-  ps: ['es', 'ies', 'vy', 'have', 'be', 'dogo', 'reg', 'irr'],
+  ps: ['be', 'es', 'havegot', 'ies', 'be', 'vy', 'have', 'dogo', 'reg', 'irr'],
   pc: ['e', 'dbl', 'nodbl', 'ie', 'ee', 'ies', 'reg', 'e', 'dbl'],
-  past: ['irr', 'abc', 'abb', 'aaa', 'e', 'ies', 'vy', 'dbl', 'nodbl', 'be', 'reg'],
+  past: ['be', 'abc', 'abb', 'be', 'aaa', 'e', 'ies', 'vy', 'dbl', 'nodbl', 'reg'],
   will: ['reg', 'irr', 'be', 'es', 'have'],
   goingto: ['reg', 'irr', 'dogo', 'be', 'e'],
   pp: ['abc', 'abc', 'abb', 'aaa', 'be', 'dogo', 'ies', 'dbl', 'e', 'reg'],
@@ -467,6 +470,10 @@ function diagnose(item, answer) {
     if (item.tid === 'usedto' && /used to/.test(a)) return 'Con did / didn\'t si scrive «use to», senza -d.';
     if (!has(b.aux) && !has(NT[b.aux])) return 'Qui serve l\'ausiliare ' + (b.aux === 'did' ? 'did' : 'do / does') + '.';
   }
+  if (base === 'have got') {
+    if (has('do') || has('does') || has("don't") || has("doesn't")) return 'have got non usa do / does: She hasn\'t got… · Has she got…? (do / does si usa con have senza got).';
+    if (!has('got')) return 'Qui il verbo è have got: non dimenticare «got».';
+  }
   if (base === 'be' && (has('do') || has('does') || has('did') || has("don't") || has("doesn't") || has("didn't")) && (item.tid === 'ps' || item.tid === 'past'))
     return 'be non usa do / does / did: fa la negativa e la domanda da solo.';
   // accordo dell'ausiliare
@@ -517,12 +524,15 @@ function okVerb(tid, v) {
   const T = TENSES[tid];
   if (T.pass) return !!PASSIVE[v.base] && !(T.contp && v.stato);
   if (v.po) return false;
+  if (v.solops) return tid === 'ps';
   if (T.cont && (v.stato || v.base === 'be')) return false;
   if (v.base === 'be' && tid === 'usedto') return true;
   return true;
 }
 /* recenti: nomi dei verbi usati da poco (li passa la pagina, così non tornano sempre gli stessi) */
 function pickVerb(tid, tag, recenti, usati) {
+  // be e have got possono tornare più volte nella stessa serie (cambia il soggetto): sono il punto dell'esercizio
+  if (tag === 'be' || tag === 'havegot') { const fisso = VERBS.find(v => v.tags.indexOf(tag) >= 0 && okVerb(tid, v)); if (fisso) return fisso; }
   let pool = VERBS.filter(v => okVerb(tid, v) && usati.indexOf(v.base) < 0);
   const nuovi = pool.filter(v => recenti.indexOf(v.base) < 0);
   // prima un verbo nuovo con quella difficoltà; se sono finiti, un verbo nuovo qualsiasi; solo alla fine uno già visto
@@ -532,31 +542,48 @@ function pickVerb(tid, tag, recenti, usati) {
   const q = pool.filter(v => v.tags.indexOf(tag) >= 0);
   return rnd(q.length ? q : pool);
 }
-function pickSubj(tid, v, pol) {
+function pickSubj(tid, v, pol, giaUsati) {
   if (v.soloit) return SUBJ.find(x => x.it);
   let pool = SUBJ.filter(x => !x.it || v.it_ok).filter(x => !(x.noneg && pol === 'neg'));
+  // con be e have got: mai due volte lo stesso soggetto nella serie, e persone diverse (I, you, terza, plurale)
+  if (giaUsati && (v.base === 'be' || v.base === 'have got')) {
+    const liberi = pool.filter(x => giaUsati.indexOf(v.base + '|' + x.t) < 0 && !x.it);
+    const persone = ['1s', '3s', 'pl', '2'].filter(pp => !giaUsati.some(u => u.indexOf(v.base + '|') === 0 && (SUBJ.find(x => x.t === u.split('|')[1]) || {}).p === pp));
+    const scelta = liberi.filter(x => persone.length ? x.p === persone[0] : true);
+    const sj = rnd(scelta.length ? scelta : liberi.length ? liberi : pool); giaUsati.push(v.base + '|' + sj.t); return sj;
+  }
   // nei tempi dove la persona cambia la forma, la terza persona esce più spesso
   const conta3 = ['ps', 'pc', 'pp', 'ppc', 'goingto', 'pastc'].indexOf(tid) >= 0 || (tid === 'past' && v.base === 'be');
   if (conta3 && Math.random() < 0.5) { const t = pool.filter(x => x.p === '3s'); if (t.length) pool = t; }
   else if (Math.random() < 0.15) { const t = pool.filter(x => x.p === '1s'); if (t.length) pool = t; }
   return rnd(pool);
 }
-function makeItem(tid, pol, recenti, usati, tag) {
+function makeItem(tid, pol, recenti, usati, tag, sogg) {
   const T = TENSES[tid], v = pickVerb(tid, tag || rnd(FOCUS[tid] || FOCUS_PASS), recenti, usati);
-  const s = T.pass ? rnd(PASSIVE[v.base]) : pickSubj(tid, v, pol), modal = T.modal ? rnd(MODALS) : null;
+  const s = T.pass ? rnd(PASSIVE[v.base]) : pickSubj(tid, v, pol, sogg), modal = T.mods ? rnd(T.mods) : T.modal ? rnd(MODALS) : null;
   return { tid, pol, v, s, modal, f: forms(tid, v, s, pol, modal), key: tid + '|' + pol };
 }
 /* una sessione: n esercizi sui tempi scelti, forme bilanciate, difficoltà a rotazione */
+function polsOf(tid) { return TENSES[tid].pols || ['aff', 'neg', 'q']; }
 function makeSession(tids, n, recenti, combos) {
-  const out = [], usati = [];
-  const pols = ['aff', 'neg', 'q'];
+  const out = [], usati = [], sogg = [];
   const giro = {}; tids.forEach(t => { giro[t] = shuffle((FOCUS[t] || FOCUS_PASS).filter((x, i, a) => a.indexOf(x) === i)); });
+  // un tempo solo che ha un suo piano (present simple, past simple): tutti i tipi di verbo in tutte e tre le forme
+  const T0 = tids.length === 1 && !(combos && combos.length) ? TENSES[tids[0]] : null;
+  if (T0 && T0.plan) {
+    const liberi = shuffle(T0.planTags); let k = 0;
+    polsOf(tids[0]).forEach(pol => T0.plan(pol).forEach(c => {
+      const it = makeItem(tids[0], c[0], recenti, usati, c[1] === '*' ? liberi[k++ % liberi.length] : c[1], sogg);
+      usati.push(it.v.base); out.push(it);
+    }));
+    return shuffle(out);
+  }
   for (let i = 0; i < n; i++) {
     let tid, pol;
     if (combos && combos.length) { const c = combos[i % combos.length].split('|'); tid = c[0]; pol = c[1]; }
-    else { tid = tids[i % tids.length]; pol = pols[Math.floor(i / tids.length) % 3]; }
+    else { tid = tids[i % tids.length]; const pp = polsOf(tid); pol = pp[Math.floor(i / tids.length) % pp.length]; }
     const g = giro[tid] || FOCUS[tid] || FOCUS_PASS; const tag = g[Math.floor(i / tids.length) % g.length];
-    const it = makeItem(tid, pol, recenti, usati, tag);
+    const it = makeItem(tid, pol, recenti, usati, tag, sogg);
     usati.push(it.v.base); out.push(it);
   }
   return shuffle(out);
@@ -608,7 +635,7 @@ function schemeHtml(tid) {
     return '<div class="frow"><div class="sign ' + pol + '">' + POL[pol][0] + '</div><div><div class="fm">' + esc(T.formula[i]) + '</div><div class="ex">' + es.map(esc).join(' &nbsp;·&nbsp; ') + '</div></div></div>';
   }).join('');
 }
-const EXAMPLES = { ps: [['she', 'work'], ['he', 'study'], ['they', 'be']], pc: [['she', 'work'], ['I', 'write'], ['they', 'run']], past: [['she', 'work'], ['we', 'go'], ['he', 'be']], will: [['she', 'work'], ['they', 'be']], goingto: [['she', 'work'], ['I', 'go']], pp: [['she', 'work'], ['they', 'go'], ['he', 'write']], pastc: [['she', 'work'], ['they', 'swim']], usedto: [['she', 'work'], ['they', 'be']], ppc: [['she', 'work'], ['they', 'run']], pastp: [['she', 'work'], ['they', 'go']], would: [['she', 'work'], ['they', 'be']], wouldhave: [['she', 'work'], ['they', 'go']],
+const EXAMPLES = { ps: [['she', 'work'], ['he', 'be'], ['they', 'have got']], pc: [['she', 'work'], ['I', 'write'], ['they', 'run']], past: [['she', 'work'], ['we', 'go'], ['he', 'be']], will: [['she', 'work'], ['they', 'be']], goingto: [['she', 'work'], ['I', 'go']], pp: [['she', 'work'], ['they', 'go'], ['he', 'write']], pastc: [['she', 'work'], ['they', 'swim']], usedto: [['she', 'work'], ['they', 'be']], ppc: [['she', 'work'], ['they', 'run']], pastp: [['she', 'work'], ['they', 'go']], would: [['she', 'work'], ['they', 'be']], wouldhave: [['she', 'work'], ['they', 'go']],
   pv_ps: [['the room', 'clean'], ['two languages', 'speak']], pv_past: [['the bridge', 'build'], ['the paintings', 'steal']], pv_pc: [['the road', 'repair'], ['the reports', 'write']], pv_pastc: [['the match', 'watch'], ['the boxes', 'carry']],
   pv_pp: [['my bike', 'steal'], ['the results', 'publish']], pv_pastp: [['the flight', 'cancel'], ['the old computers', 'sell']], pv_will: [['the parcel', 'deliver'], ['the results', 'publish']], pv_goingto: [['the bridge', 'build'], ['the old cables', 'replace']],
   pv_modal: [['the door', 'keep', 'must'], ['plastic bottles', 'recycle', 'can'], ['helmets', 'wear', 'should']] };
@@ -622,7 +649,7 @@ function openStudy(tid) {
 }
 
 /* ---- allenamento ---- */
-function startOne(tid) { curT = tid; begin({ title: TENSES[tid].name, tids: [tid], items: makeSession([tid], N_ONE, ST.recent, null), mode: 'one' }); }
+function startOne(tid) { curT = tid; begin({ title: TENSES[tid].name, tids: [tid], items: makeSession([tid], TENSES[tid].n || N_ONE, ST.recent, null), mode: 'one' }); }
 function startMix() { const t = ST.sel.filter(x => ORDER.indexOf(x) >= 0); if (t.length < 2) return; begin({ title: 'Misto', tids: t, items: makeSession(shuffle(t), Math.min(24, Math.max(N_MIX, t.length)), ST.recent, null), mode: 'mix' }); }
 function startWeak() { const w = shuffle(weak()); if (!w.length) return goHome(); const t = w.map(k => k.split('|')[0]).filter((x, i, a) => a.indexOf(x) === i); begin({ title: 'Punti deboli', tids: t, items: makeSession(t, Math.min(N_ONE, Math.max(6, w.length * 2)), ST.recent, w), mode: 'weak' }); }
 function begin(g) {
