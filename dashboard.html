@@ -138,6 +138,33 @@ input:focus{border-color:var(--cyan);}
 .selp h3{margin:0 0 6px}.selrow{margin:8px 0}.selpages{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;max-height:220px;overflow:auto}
 .selpages label{white-space:nowrap;cursor:pointer}.selp input[type=date]{font:inherit;padding:3px 6px}
 td.ck,th.ck{width:28px;text-align:center}
+/* ===== STAMPA (9 dic 2026): un foglio per studente ===== */
+#printArea{display:none}
+.btn-print{background:transparent;border:1px solid var(--cyan,#00f0ff);color:var(--cyan,#00f0ff);border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer;margin:0 8px 10px 0}
+@media print{
+  body{background:#fff !important;color:#000 !important}
+  .wrap{display:none !important}
+  #printArea{display:block;font-family:Arial,Helvetica,sans-serif;font-size:11pt;color:#000}
+  #printArea .sheet{page-break-after:always;break-after:page;padding:0}
+  #printArea .sheet:last-child{page-break-after:auto;break-after:auto}
+  #printArea h1{font-size:15pt;margin:0 0 2pt;color:#000}
+  #printArea .psub{font-size:9pt;color:#444;margin:0 0 10pt}
+  #printArea .ptot{border:1px solid #000;border-collapse:collapse;width:100%;margin:0 0 12pt}
+  #printArea .ptot td{border:1px solid #000;padding:4pt 6pt;font-size:10pt}
+  #printArea .ptot td b{display:block;font-size:8pt;font-weight:normal;color:#444}
+  #printArea h2{font-size:12pt;margin:12pt 0 3pt;border-bottom:1.5px solid #000;padding-bottom:2pt;page-break-after:avoid;color:#000}
+  #printArea .pline{font-size:10pt;margin:2pt 0}
+  #printArea table.rtbl{border-collapse:collapse;width:100%;margin:4pt 0 6pt;font-size:10pt}
+  #printArea table.rtbl th,#printArea table.rtbl td{border:1px solid #888;padding:2.5pt 5pt;text-align:left;color:#000;background:#fff}
+  #printArea table.rtbl th{background:#e6e6e6 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printArea table.rtbl tr.grp td{font-weight:bold;background:#f2f2f2 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printArea table.rtbl tr{page-break-inside:avoid}
+  #printArea .pill{border:none;background:none !important;color:#000 !important;padding:0;font-weight:bold}
+  #printArea .muted,#printArea .warn{color:#000 !important}
+  #printArea .pstats{font-size:8pt;color:#444;margin:2pt 0 6pt}
+  #printArea .pstats b,#printArea .pstats span{color:#333 !important}
+  #printArea .pfoot{font-size:8pt;color:#666;margin-top:14pt}
+}
 </style>
 </head>
 <body>
@@ -163,6 +190,8 @@ td.ck,th.ck{width:28px;text-align:center}
       </div>
       <div class="hdr-actions">
         <button class="btn ghost" onclick="reload()">&#x21BB; Aggiorna</button>
+        <button class="btn ghost" onclick="printStudents()" title="Stampa un foglio per ogni studente: quelli spuntati, oppure tutti quelli mostrati">&#x1F5A8; Stampa</button>
+        <button class="btn ghost" onclick="downloadCsv()" title="Scarica un file per Excel / Fogli Google: gli studenti spuntati, oppure tutti quelli mostrati">&#x2B73; Scarica</button>
         <button class="btn danger" onclick="openSel()">Cancella a scelta</button>
         <button class="btn danger" onclick="wipeAll()">Azzera tutto</button>
         <button class="btn ghost" onclick="logout()">Esci</button>
@@ -198,6 +227,8 @@ td.ck,th.ck{width:28px;text-align:center}
   </div>
 
 </div>
+
+<div id="printArea"></div>
 
 <script>
 const WORKER_URL = "https://tracker.cristinavallini64.workers.dev";
@@ -666,7 +697,91 @@ function detailRow(email){
       '</div>';
   });
   const delBtn = '<button class="del-student" onclick="deleteStudent(\''+escAttr(email)+'\')">&#x2715; Elimina i dati di questo studente</button>';
-  return '<tr class="detail"><td colspan="5"><div class="detail-inner">'+delBtn+inner+'</div></td></tr>';
+  const prBtn = '<button class="btn-print" onclick="printStudents([\''+escAttr(email)+'\'])">&#x1F5A8; Stampa questo studente</button>';
+  return '<tr class="detail"><td colspan="6"><div class="detail-inner">'+prBtn+delBtn+inner+'</div></td></tr>';
+}
+
+/* ===== STAMPA E SCARICA (9 dic 2026) =====
+   Tutto avviene nel browser dell'insegnante: i dati non vanno da nessun'altra parte.
+   Quali studenti: quelli passati (pulsante nel dettaglio), altrimenti quelli spuntati,
+   altrimenti tutti quelli mostrati nella tabella (scheda e ricerca attuali), in ordine alfabetico. */
+function chosenEmails(list){
+  if (list && list.length) return list.slice();
+  const base = SEL.size ? VISIBLE.filter(e => SEL.has(e)) : VISIBLE.slice();
+  return base.sort((a,b) => a.localeCompare(b));
+}
+function pagesOf(email){
+  return DATA.byPage.filter(p => p.email === email && (currentSec === "all" || sectionOf(p.page) === currentSec))
+    .sort((a,b) => pageLabel(a.page).localeCompare(pageLabel(b.page), "it", {numeric:true}));
+}
+function plainLeaves(r){
+  if (r.leaves === undefined || r.leaves === null) return "—";
+  const n = +r.leaves || 0;
+  return n ? n + " (" + fmtTime(+r.away_seconds || 0) + " fuori)" : "0";
+}
+function sheetHtml(email){
+  const tot = studentRowsFor(currentSec).find(r => r.email === email) || { email: email };
+  const secName = currentSec === "all" ? "Tutte le sezioni" : secInfo(currentSec).name;
+  const oggi = new Date().toLocaleString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  let h = '<div class="sheet"><h1>' + esc(email) + '</h1>' +
+    '<p class="psub">English Framework · accessi e risultati · ' + esc(secName) + ' · stampato il ' + oggi + '</p>' +
+    '<table class="ptot"><tr>' +
+      '<td><b>Aperture</b>' + (tot.opens || 0) + '</td>' +
+      '<td><b>Tempo attivo</b>' + fmtTime(tot.seconds) + '</td>' +
+      '<td><b>Uscite dalla pagina</b>' + plainLeaves(tot) + '</td>' +
+      '<td><b>Primo accesso</b>' + fmtDate(tot.first_seen) + '</td>' +
+      '<td><b>Ultima attività</b>' + fmtDate(tot.last_seen) + '</td>' +
+    '</tr></table>';
+  const pages = pagesOf(email);
+  if (!pages.length) h += '<p class="pline">Nessun dettaglio.</p>';
+  pages.forEach(p => {
+    const levels = DATA.byLevel.filter(l => l.email === email && l.page === p.page);
+    const g = progressOf(email, p.page);
+    h += '<h2>' + esc(secInfo(sectionOf(p.page)).name) + ' · ' + esc(pageLabel(p.page)) + '</h2>' +
+      '<p class="pline">Aperture <b>' + (p.opens || 0) + '</b> · Tempo <b>' + fmtTime(p.seconds) + '</b> · Uscite <b>' + plainLeaves(p) + '</b> · dal <b>' + fmtDate(p.first_seen) + '</b> al <b>' + fmtDate(p.last_seen) + '</b></p>' +
+      (g ? '<p class="pline">Livelli finiti <b>' + g.n + ' su ' + g.tot + '</b>' + (g.mancano.length ? ' · mancano: ' + esc(g.mancano.join(', ')) : ' · tutto fatto') + '</p>' : '') +
+      (levels.length ? resultsTable(levels) : '<p class="pline">Nessun punteggio (pagina senza punteggi o nessuna parte completata).</p>');
+  });
+  return h + '</div>';
+}
+function printStudents(list){
+  const emails = chosenEmails(list);
+  if (!emails.length){ alert("Nessuno studente da stampare."); return; }
+  if (emails.length > 1 && !confirm("Stampare " + emails.length + " studenti, un foglio per ciascuno?\n\n(Per stamparne solo alcuni, spunta le caselle accanto ai nomi. Per uno solo, apri lo studente e usa «Stampa questo studente».)")) return;
+  document.getElementById("printArea").innerHTML = emails.map(sheetHtml).join("");
+  window.print();
+}
+window.addEventListener("afterprint", () => { document.getElementById("printArea").innerHTML = ""; });
+
+function downloadCsv(){
+  const emails = chosenEmails();
+  if (!emails.length){ alert("Nessuno studente da scaricare."); return; }
+  const q = v => { v = (v === null || v === undefined) ? "" : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const min = s => String(Math.round((+s || 0) / 6) / 10).replace(".", ",");
+  const pts = (v, tot) => (tot && v !== null && v !== undefined) ? String(Math.round(v * tot / 50) / 2).replace(".", ",") + "/" + tot : "";
+  const pct = v => (v === null || v === undefined) ? "" : Math.round(v);
+  const rows = [["Studente","Sezione","Pagina","Aperture","Tempo attivo (minuti)","Uscite","Tempo fuori (minuti)","Primo accesso","Ultima attività","Livelli finiti","Parte / livello","Prima volta (punti)","Prima volta (%)","Migliore (%)","Volte"]];
+  emails.forEach(email => {
+    pagesOf(email).forEach(p => {
+      const g = progressOf(email, p.page);
+      const base = [email, secInfo(sectionOf(p.page)).name, pageLabel(p.page), p.opens || 0, min(p.seconds),
+        (p.leaves === undefined || p.leaves === null) ? "" : (+p.leaves || 0), (p.leaves === undefined || p.leaves === null) ? "" : min(p.away_seconds),
+        fmtDate(p.first_seen), fmtDate(p.last_seen), g ? g.n + " su " + g.tot : ""];
+      const levels = DATA.byLevel.filter(l => l.email === email && l.page === p.page);
+      if (!levels.length) { rows.push(base.concat(["", "", "", "", ""])); return; }
+      levels.forEach(l => {
+        const sp = splitLevel(l.level);
+        const first = (l.first_score === undefined || l.first_score === null) ? l.score : +l.first_score;
+        rows.push(base.concat([(sp.group ? sp.group + " · " : "") + sp.item, pts(first, sp.tot), pct(first), pct(l.score), +l.attempts || 1]));
+      });
+    });
+  });
+  const csv = "\uFEFF" + rows.map(r => r.map(q).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "accessi-english-framework-" + new Date().toISOString().slice(0, 10) + ".csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
 function toggle(email){
