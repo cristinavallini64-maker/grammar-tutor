@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mock Test · Educazione civica + Lessico</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4efe2; --paper2:#fffdf7; --ink:#1b1d17; --sub:#55584a; --mut:#7a7d6c;
+  --line:rgba(27,29,23,0.14); --line2:rgba(27,29,23,0.28);
+  --teal:#0e9aa6; --teal2:#0c7d88; --plum:#7a3b8f; --plum2:#5a2a6b;
+  --done:#1f9d57; --done-soft:rgba(31,157,87,.13); --bad:#cc3b3b; --bad-soft:rgba(204,59,59,.11); --half:#b8860b; --half-soft:rgba(184,134,11,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{min-height:100vh;font-family:'Inter',sans-serif;font-size:16px;line-height:1.55;color:var(--ink);
+  background:radial-gradient(ellipse 80% 50% at 50% 0%,#16201a,transparent 60%),linear-gradient(160deg,#0f1310,#0c0f0b);padding:0 0 40px;}
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 18px;background:rgba(15,19,16,0.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.06);}
+.logo{font-family:'Sora',sans-serif;font-weight:800;font-size:15px;color:#f4f1e8;}
+.logo-sub{display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(242,241,232,0.45);}
+.hbtn{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;padding:8px 13px;border-radius:8px;cursor:pointer;
+  border:1px solid rgba(255,255,255,0.18);background:transparent;color:rgba(242,241,232,0.7);text-decoration:none;}
+.hbtn:hover{border-color:#fff;color:#fff;}
+.sheet{max-width:780px;margin:18px auto 0;background:var(--paper);border-radius:18px;box-shadow:0 26px 70px rgba(0,0,0,.55);
+  background-image:radial-gradient(circle at 1px 1px,rgba(27,29,23,0.05) 1px,transparent 0);background-size:22px 22px;padding:26px 30px 30px;}
+@media (max-width:600px){.sheet{margin:12px 10px 0;padding:20px 16px 24px;}}
+.hero h2{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--plum2);margin-bottom:6px;}
+.hero h1{font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(28px,7vw,42px);line-height:1.05;letter-spacing:-1px;}
+.intro{background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0 6px;font-size:14px;color:var(--sub);}
+.intro b{color:var(--ink);}
+.ex{background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;margin-top:20px;}
+.ex-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;}
+.ex-title{font-family:'Sora',sans-serif;font-weight:800;font-size:16px;line-height:1.35;}
+.ex-title .n{display:inline-block;min-width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;text-align:center;line-height:26px;font-size:13px;margin-right:8px;}
+.ex-score{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;white-space:nowrap;background:rgba(27,29,23,.06);border-radius:20px;padding:5px 12px;color:var(--sub);}
+.ex-score.got{background:var(--teal);color:#fff;}
+.items{list-style:none;}
+.items li{padding:9px 0;border-top:1px dashed var(--line);}
+.items li:first-child{border-top:none;}
+.num{font-weight:700;color:var(--teal2);margin-right:6px;}
+.it{font-style:italic;color:var(--sub);display:block;margin-bottom:4px;}
+input.gap{font:inherit;font-size:15px;border:none;border-bottom:2px solid var(--line2);background:rgba(14,154,166,.06);padding:2px 6px;width:150px;max-width:100%;
+  border-radius:4px 4px 0 0;outline:none;color:var(--ink);transition:.2s;}
+input.gap.w{width:240px;}
+input.gap:focus{border-bottom-color:var(--teal);background:rgba(14,154,166,.12);}
+input.gap.ok{border-bottom-color:var(--done);background:var(--done-soft);}
+input.gap.half{border-bottom-color:var(--half);background:var(--half-soft);}
+input.gap:disabled,textarea:disabled,select:disabled{color:var(--ink);opacity:1;-webkit-text-fill-color:var(--ink);}
+input.gap.no{border-bottom-color:var(--bad);background:var(--bad-soft);}
+.sol{display:block;font-size:13px;color:var(--done);font-weight:600;margin-top:3px;}
+.sol.inline{display:inline;margin:0 4px 0 2px;}
+.story{line-height:2.25;font-size:15.5px;}
+.story .vb{font-style:italic;color:var(--sub);}
+textarea{font:inherit;font-size:15px;width:100%;min-height:64px;overflow:hidden;border:1.5px solid var(--line2);border-radius:9px;padding:9px 11px;background:#fff;resize:vertical;outline:none;margin-top:6px;}
+textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,154,166,.12);}
+.model{display:none;margin-top:8px;background:var(--done-soft);border-left:4px solid var(--done);border-radius:6px;padding:8px 11px;font-size:14px;}
+.model.show{display:block;}
+.self{display:none;margin-top:8px;font-size:13px;color:var(--sub);align-items:center;gap:8px;flex-wrap:wrap;}
+.self.show{display:flex;}
+.self label{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line2);border-radius:20px;padding:4px 11px;cursor:pointer;font-weight:600;color:var(--ink);}
+.self input{accent-color:var(--teal);}
+.crit{font-size:13px;color:var(--sub);background:rgba(27,29,23,.04);border-radius:8px;padding:8px 11px;margin-bottom:10px;}
+.btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px;}
+.btn{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;letter-spacing:.4px;border:none;border-radius:20px;padding:9px 18px;cursor:pointer;transition:.2s;}
+.btn.main{background:var(--teal);color:#fff;}
+.btn.main:hover{background:var(--teal2);}
+.btn.sec{background:transparent;border:1.5px solid var(--line2);color:var(--sub);}
+.btn.sec:hover{border-color:var(--ink);color:var(--ink);}
+.btn.big{font-size:15px;padding:12px 26px;background:var(--plum);color:#fff;}
+.btn.armed{background:var(--half)!important;color:#fff!important;}
+.btn.big:hover{background:var(--plum2);}
+.opening{text-align:center;font-weight:700;font-style:italic;margin:6px 0 4px;}
+.wc{font-size:12px;color:var(--mut);text-align:right;margin-top:3px;}
+.wc.good{color:var(--done);font-weight:700;}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px;background:#fff;}
+th,td{border:1px solid var(--line2);padding:6px 8px;text-align:left;vertical-align:middle;}
+th{background:rgba(14,154,166,.12);font-family:'Space Grotesk',sans-serif;}
+td select{font:inherit;font-size:13px;padding:3px 4px;border-radius:5px;border:1px solid var(--line2);}
+.conv{max-width:380px;}
+.conv td,.conv th{text-align:center;}
+.conv tr.hit td{background:var(--teal);color:#fff;font-weight:700;}
+.result{display:none;margin-top:18px;background:var(--ink);color:#f4f1e8;border-radius:14px;padding:18px 20px;}
+.result.show{display:block;}
+.result .big{font-family:'Sora',sans-serif;font-size:30px;font-weight:800;}
+.result .rows{font-size:14px;margin-top:8px;color:rgba(244,241,232,.8);}
+.result .note{font-size:12.5px;margin-top:10px;color:rgba(244,241,232,.6);}
+.footer{text-align:center;font-size:11.5px;font-style:italic;color:rgba(242,241,232,.5);margin-top:16px;padding:0 16px;}
+@media print{
+  header,.btns,.hbtn,#tpanel,.intro{display:none!important;}
+  body{background:#fff!important;}
+  .sheet{box-shadow:none!important;margin:0 auto!important;background:#fff!important;}
+  .result{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  li,.model,tr{break-inside:avoid;}
+  .ex{margin-bottom:10px!important;}
+  textarea{overflow:visible!important;height:auto!important;}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
+.partbar{margin:26px 0 10px;padding:10px 16px;border-radius:10px;background:#2a3a2f;color:#f4f1e8;font-family:'Sora',sans-serif;font-weight:800;font-size:15px;letter-spacing:.3px;}
+.reading{background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:10px 0 16px;}
+.reading .rtitle{font-family:'Sora',sans-serif;font-weight:800;font-size:17px;margin-bottom:8px;}
+.reading p{margin-bottom:9px;text-align:justify;}
+.mcopts{display:flex;flex-direction:column;gap:4px;margin-top:6px;}
+.mco{display:block;padding:5px 10px;border-radius:8px;border:1px solid var(--line);cursor:pointer;}
+.mco.ok{background:var(--done-soft);border-color:var(--done);font-weight:700;}
+.mco.no{background:var(--bad-soft);border-color:var(--bad);text-decoration:line-through;}
+</style>
+</head>
+<body>
+<header>
+  <div><span class="logo">Healthy Food · Lessico Unit 1–2</span><span class="logo-sub">Foundations · Mock test</span></div>
+  <a href="javascript:window.close()" class="hbtn">✕ Chiudi</a>
+</header>
+<main class="sheet">
+  <div class="hero">
+    <h2>Mock test · prima · 50 minuti · due parti, due voti</h2>
+    <h1>Prova la verifica</h1>
+  </div>
+  <div class="intro">
+    Questa prova ha <b>la stessa struttura della verifica</b>, ma il testo e le frasi sono diversi: non serve impararla a memoria, serve a capire <b>che cosa sai già e che cosa devi ripassare</b>.
+    Ci sono <b>due parti con due voti separati</b>: la <b>Parte 1</b> è di educazione civica (un testo sul mangiare sano e sullo spreco di cibo, 10 punti), la <b>Parte 2</b> è di lessico delle Unit 1 e 2 (40 punti).
+    Fai tutto senza guardare gli appunti, poi correggi esercizio per esercizio. <b>Attenzione:</b> quando premi «Correggi» le risposte di quell'esercizio si bloccano e non puoi più cambiarle, quindi correggi solo quando hai finito.
+  </div>
+  <div class="partbar">PARTE 1 – EDUCAZIONE CIVICA · HEALTHY FOOD (10 punti)</div>
+  <section class="ex" id="ex1"></section>
+  <section class="ex" id="ex2"></section>
+  <div class="partbar">PARTE 2 – LESSICO · UNIT 1–2 (40 punti)</div>
+  <section class="ex" id="ex3"></section>
+  <section class="ex" id="ex4"></section>
+  <section class="ex" id="ex5"></section>
+  <section class="ex" id="ex6"></section>
+  <section class="ex" id="ex7" style="display:none"></section>
+  <div class="btns" style="justify-content:center;margin-top:24px;">
+    <button class="btn big" id="calcBtn" onclick="if(wCheck(this))confirmThen(this,finalScore)">Calcola il voto</button>
+  </div>
+  <div class="result" id="result"></div>
+  <div class="ex">
+    <div class="ex-title" style="margin-bottom:6px;">Parte 1 – Tabella di conversione punti / voto <span style="font-weight:600;font-size:13px;color:var(--mut)">(voto minimo 6)</span></div>
+    <table class="conv" id="convTable1"></table>
+  </div>
+  <div class="ex">
+    <div class="ex-title" style="margin-bottom:6px;">Parte 2 – Tabella di conversione punti / voto <span style="font-weight:600;font-size:13px;color:var(--mut)">(sufficienza: 24/40)</span></div>
+    <table class="conv" id="convTable2"></table>
+  </div>
+</main>
+<p class="footer">Materiali predisposti a cura dell'insegnante utilizzando strumenti digitali avanzati</p>
+<script>
+const CFG={"key": "mocktest-y1-civica-lessico-v1", "label": "MOCK PRIMA – CIVICA + LESSICO U1-2", "tag": "", "form": "", "forms": {"1ATE": "https://docs.google.com/forms/d/e/1FAIpQLSd-UxSA5BEc_9RmUp_odHOy6SdjX1gsnbyrbLxshOWwyYtFuA/formResponse", "1CTI": "https://docs.google.com/forms/d/e/1FAIpQLSfIuRsSm1C52p2B8YZt081vFmmhldiwbz8nIWSx1ECYxiwzQQ/formResponse"}, "ex": [{"type": "mc", "short": "reading – scelta multipla", "pts": 6, "title": "Read the text, then choose the correct answer: A, B, C or D.", "text_title": "Lunch Watch", "text": ["At Greenfield School in Bristol, the students eat lunch in the school canteen every day. This year, the school council wants to know what students really eat, so they start a project called “Lunch Watch”. For one month, two students from every class stand near the canteen and take notes.", "The results are not good. Many students don't eat the vegetables on their plate, and a lot of students buy only a sandwich and a bag of sweets at the shop opposite the school. Sam, who is fourteen, is one of them. “I don't like the canteen food,” he says. “I prefer a chocolate bar and an energy drink. They're quick and cheap.” But in the afternoon he often feels tired and he can't concentrate in class.", "There is another problem: waste. Every day, the kitchen staff throw away about thirty kilos of food. “The portions are too big for the younger students,” explains Mrs Brown, who works in the kitchen. “They leave half of their pasta and all their salad.”", "So the school council decides to make some changes. Now students can choose a small or a big portion. There is a salad bar where everyone takes only the vegetables they like. Every Friday, a different class prepares a healthy dish with the kitchen staff. Sam's class makes vegetable soup with fresh bread, and Sam is surprised: “It's really good, and I'm not hungry at the end of the afternoon!”", "After the changes, the canteen throws away only ten kilos of food a day. “Small changes are important,” says the head teacher. “Healthy food is good for our students and for the planet.”"], "items": [["What is “Lunch Watch”?", ["A new school canteen.", "A project to find out what students eat.", "A cooking competition.", "A shop near the school."], 1], ["What does Sam usually have for lunch?", ["Vegetable soup and bread.", "Pasta and salad from the canteen.", "A chocolate bar and an energy drink.", "A sandwich from home."], 2], ["How does Sam often feel in the afternoon?", ["Tired, and he can't concentrate.", "Hungry but happy.", "Ready for sport.", "Ill, so he goes home."], 0], ["Why do the younger students leave food on their plates?", ["They don't like pasta.", "The portions are too big.", "They have lunch at home.", "The food is cold."], 1], ["What happens every Friday?", ["The students eat only salad.", "The canteen is closed.", "A class prepares a healthy dish with the kitchen staff.", "Sam's class buys bread at the shop."], 2], ["How much food does the canteen throw away after the changes?", ["Thirty kilos a day.", "No food at all.", "Half of the pasta.", "Ten kilos a day."], 3]]}, {"type": "info", "short": "reading – domande aperte", "pts": 4, "title": "Answer the questions. Write complete sentences and use your own words where possible.", "items": [{"q": "What two problems does “Lunch Watch” discover?", "model": "Many students eat unhealthy food (they don't eat their vegetables / they buy only a sandwich and sweets); the canteen wastes a lot of food (about thirty kilos a day).", "infos": [["vegetables|sweets|sandwich|chocolate|energy drink|unhealthy|junk|healthy"], ["waste|throw|kilos|leave|left"]], "need": 2}, {"q": "What changes does the school council make? Give two examples.", "model": "Any two: students can choose a small or a big portion; there is a salad bar; every Friday a class prepares a healthy dish with the kitchen staff.", "infos": [["small|big|portion"], ["salad bar|salad"], ["friday|prepare|cook|dish|kitchen staff"]], "need": 2}]}, {"type": "word", "short": "espressioni", "pts": 10, "it": true, "title": "Write the expressions in English.", "items": [["controllare i messaggi", ["check my messages", "check messages", "check the messages"]], ["andare a scuola a piedi", ["walk to school"]], ["fare una pausa", ["have a break"]], ["cenare", ["have dinner"]], ["fare una nuotata", ["have a swim"]], ["riposarsi", ["have a rest", "rest"]], ["fare uno spuntino", ["have a snack"]], ["prendere una pizza da asporto", ["get a takeaway pizza", "order a takeaway pizza", "get a takeaway", "buy a takeaway pizza"]], ["sdraiarsi a riposare", ["have a lie-down", "have a lie down", "lie down"]], ["andare al parco", ["go to the park"]]]}, {"type": "word", "short": "verbo + nome", "pts": 10, "title": "Write the verb that goes with each expression.", "items": [["___ breakfast", ["have"]], ["___ the bus", ["get", "catch", "take"]], ["___ fun", ["have"]], ["___ the washing-up", ["do"]], ["___ volleyball", ["play"]], ["___ swimming", ["go"]], ["___ a good time", ["have"]], ["___ a coffee", ["have"]], ["___ cycling", ["go"]], ["___ football", ["play"]]]}, {"type": "word", "short": "definizioni", "pts": 10, "title": "Read the definitions and write the word.", "items": [["the school subject where you study substances and do experiments with them", ["chemistry"]], ["the school subject where you design and make things", ["D&T", "d and t", "design and technology", "dt"]], ["a paper box for milk or fruit juice", ["carton"]], ["you pour water from it into the glasses at the table", ["jug"]], ["a thin piece of bread, cake or cheese", ["slice"]], ["you fry eggs or sausages in it", ["pan", "frying pan"]], ["a sweet food made by bees", ["honey"]], ["milk, cheese, butter and yoghurt", ["dairy products", "dairy"]], ["a metal container for tuna or beans", ["tin", "can"]], ["the meat in a hamburger", ["beef"]]]}, {"type": "word", "short": "frasi", "pts": 10, "title": "Complete the sentences with one word.", "items": [["Put the water in a pot and ___ it: when it bubbles, add the pasta.", ["boil"]], ["___ the cake in the oven for forty minutes.", ["put", "bake", "cook"]], ["Add the milk slowly and ___ with a wooden spoon.", ["stir", "mix"]], ["My favourite subject is ___: I love running and playing basketball.", ["PE", "P.E.", "physical education"]], ["I put my cereal in a ___ and add some cold milk.", ["bowl"]], ["Read the ___ before you start: it tells you all the ingredients and the steps.", ["recipe"]], ["Our English teacher speaks to us only in ___ during the lessons.", ["English"]], ["Fish and ___ is a typical British dish.", ["chips"]], ["I don't like tea or coffee: I prefer a glass of orange ___.", ["juice"]], ["Rabbits love ___: they're long orange vegetables.", ["carrots"]]]}], "writing": null, "parts": [{"name": "Educazione civica", "ex": [1, 2], "total": 10, "suff": "voto minimo 6", "conv": [["0–6", "6", 0], ["6½", "6½", 6.5], ["7", "7", 7], ["7½", "7½", 7.5], ["8", "8", 8], ["8½", "8½", 8.5], ["9", "9", 9], ["9½", "9½", 9.5], ["10", "10", 10]]}, {"name": "Lessico", "ex": [3, 4, 5, 6], "total": 40, "suff": "sufficienza 24/40", "conv": [["0–3½", "3", 0], ["4–7½", "3½", 4], ["8–11½", "4", 8], ["12–15½", "4½", 12], ["16–19½", "5", 16], ["20–23½", "5½", 20], ["24–25½", "6", 24], ["26–27½", "6½", 26], ["28–29½", "7", 28], ["30–31½", "7½", 30], ["32–33½", "8", 32], ["34–35½", "8½", 34], ["36–37½", "9", 36], ["38–39½", "9½", 38], ["40", "10", 40]]}]};
+/* ================= HELPERS ================= */
+function normC(s){s=String(s==null?'':s).replace(/[—–]/g,' ').replace(/\s-\s/g,' ');
+  s=(s||"").toLowerCase().replace(/[’‘`´]/g,"'").replace(/[«»"“”.!?;:–—]/g," ");
+  s=s.replace(/\bcan't\b/g,"can not").replace(/\bcannot\b/g,"can not").replace(/\bwon't\b/g,"will not").replace(/n't\b/g," not");
+  s=s.replace(/\b(i)'ve\b/g,"$1 have").replace(/\b(we|you|they)'re\b/g,"$1 are").replace(/\b(here|it|that|there|what)'s\b/g,"$1 is").replace(/\bi'm\b/g,"i am").replace(/\b(he|she|it|i|we|you|they)'d\b/g,"$1 had");
+  s=s.replace(/\s*,\s*/g,", ").replace(/\s+/g," ").trim().replace(/,$/,"");
+  return s;
+}
+const norm=s=>normC(s).replace(/,/g,"").replace(/^(a|an|the) /,"").replace(/\s+/g," ").trim();
+const fmt=n=>(Math.round(n*2)/2).toString().replace(".",",");
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const und=s=>esc(s).replace(/\[\[(.*?)\]\]/g,"<u><b>$1</b></u>");
+const RX=a=>(a||[]).map(r=>new RegExp(r));
+const score={};
+const CLASSE=(new URLSearchParams(location.search).get("classe")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+if(CLASSE&&CFG.forms&&CFG.forms[CLASSE]){CFG.form=CFG.forms[CLASSE];CFG.label+=" – "+CLASSE;}
+const NEX=CFG.ex.length, WN=NEX+1, MAX={};
+CFG.ex.forEach((e,i)=>MAX[i+1]=e.pts); MAX[WN]=CFG.writing?CFG.writing.pts:0;
+CFG.total=CFG.parts.reduce((a,p)=>a+p.total,0);
+function head(n,title){return `<div class="ex-head"><div class="ex-title"><span class="n">${n}</span>${esc(title)}</div><div class="ex-score" id="sc${n}">___ / ${MAX[n]}</div></div>`;}
+function setScore(n,val){const e=document.getElementById("sc"+n);e.textContent=`${fmt(val)} / ${MAX[n]}`;e.classList.add("got");}
+function showSol(el,txt,inline){const s=document.createElement("span");s.className="sol"+(inline?" inline":"");s.textContent="→ "+txt;el.after(s);}
+const inp=(cls,attrs)=>`<input class="gap ${cls}" ${attrs} autocomplete="off" autocapitalize="off" spellcheck="false">`;
+const btn=n=>`<div class="btns"><button class="btn main" onclick="confirmThen(this,()=>check(${n}))">Correggi</button></div>`;
+
+/* ================= RENDER ================= */
+function render(){
+  CFG.ex.forEach((e,i)=>{
+    const n=i+1;let h=head(n,e.title);
+    if(e.note)h+=`<p class="crit">${und(e.note)}</p>`;
+    if(e.text){h+=`<div class="reading"><div class="rtitle">${esc(e.text_title||"")}</div>`+e.text.map(p=>`<p>${esc(p)}</p>`).join("")+`</div>`;}
+    if(e.type==="mc"){
+      h+='<ol class="items">';e.items.forEach((it,j)=>{h+=`<li><span class="num">${j+1}</span><b>${esc(it[0])}</b><div class="mcopts">`+it[1].map((o,k)=>`<label class="mco"><input type="radio" class="mcr" name="mc${n}_${j}" value="${k}" data-i="${j}"> ${"ABCD"[k]}. ${esc(o)}</label>`).join("")+`</div></li>`;});h+='</ol>';
+    } else if(e.type==="info"){
+      h+='<ol class="items">';e.items.forEach((it,j)=>h+=`<li><span class="num">${j+1}</span>${esc(it.q)}<textarea rows="3" data-i="${j}" spellcheck="false"></textarea><div class="model"></div></li>`);h+='</ol>';
+      h+=`<p class="crit" style="margin-top:10px;">2 punti per domanda: 1 per ogni informazione giusta. Qui il computer controlla solo le informazioni; nella verifica conta anche come scrivi (frasi chiare e corrette).</p>`;
+    } else if(e.type==="word"){
+      h+='<ol class="items">';e.items.forEach((it,j)=>h+=`<li><span class="num">${j+1}</span>${esc(it[0])}<br>→ ${inp("w",`data-i="${j}"`)}</li>`);h+='</ol>';
+    } else if(e.type==="gaps"){
+      h+='<ol class="items">';e.items.forEach((it,j)=>{h+=`<li><span class="num">${j+1}</span>`;
+        it.s.forEach(p=>h+=typeof p==="number"?inp("",`data-i="${j}" data-g="${p}"`):esc(p));
+        h+=(it.v?` <span class="vb" style="font-style:italic;color:var(--sub)">(${esc(it.v)})</span>`:"")+`</li>`;});h+='</ol>';
+    } else if(e.type==="story"){
+      h+='<p class="story">';let k=0;
+      e.text.split(/(\{[^}]+\})/).forEach(p=>{const m=p.match(/^\{(.+)\}$/);
+        if(m){h+=`<b>(${k+1})</b> ${inp("",`data-i="${k}"`)} <span class="vb">(${esc(m[1])})</span>`;k++;} else h+=esc(p);});
+      h+='</p>';
+    } else if(e.type==="rx1"){
+      h+='<ol class="items">';e.items.forEach((it,j)=>h+=`<li><span class="num">${j+1}</span>${esc(it.q)}<textarea rows="1" data-i="${j}" spellcheck="false"></textarea><div class="model"></div></li>`);h+='</ol>';
+      h+=`<p class="crit" style="margin-top:10px;">1 punto per frase, se è completamente corretta.</p>`;
+    } else if(e.type==="qa"){
+      h+='<ol class="items">';e.items.forEach((it,j)=>h+=`<li><span class="num">${j+1}</span>${esc(it.q)}<div style="margin-top:6px">Q: <textarea class="qa-q" rows="1" data-i="${j}" spellcheck="false"></textarea><div class="model"></div></div><div>A: <textarea class="qa-a" rows="1" data-i="${j}" spellcheck="false"></textarea><div class="model"></div></div></li>`);h+='</ol>';
+      h+=`<p class="crit" style="margin-top:10px;">1 punto per la domanda, 1 per la risposta breve.</p>`;
+    } else if(e.type==="crit2"){
+      h+='<ol class="items">';e.items.forEach((it,j)=>h+=`<li><span class="num">${j+1}</span><span class="${e.it?"it":""}" style="${e.it?"font-style:normal;color:var(--ink)":""}">${e.under?und(it.q):esc(it.q)}</span><textarea rows="2" data-i="${j}" spellcheck="false"></textarea><div class="model"></div></li>`);h+='</ol>';
+      h+=`<p class="crit" style="margin-top:10px;">2 punti per frase: 1 per ${esc(e.labels[0])}, 1 per ${esc(e.labels[1])}.</p>`;
+    }
+    document.getElementById("ex"+n).innerHTML=h+btn(n);
+  });
+  CFG.parts.forEach((p,pi)=>{const C=p.conv,half=Math.ceil(C.length/2);let t='<tr><th>Punti</th><th>Voto</th><th>Punti</th><th>Voto</th></tr>';
+    for(let i=0;i<half;i++){const a=C[i],b=C[i+half];t+=`<tr><td data-c="${i}">${a[0]}</td><td data-c="${i}">${a[1]}</td><td data-c="${i+half}">${b?b[0]:""}</td><td data-c="${i+half}">${b?b[1]:""}</td></tr>`;}
+    document.getElementById("convTable"+(pi+1)).innerHTML=t;});
+}
+
+/* ================= CHECKING ================= */
+function markBox(ta,p,max,html){
+  ta.style.borderColor=p===max?"var(--done)":p?"var(--half)":"var(--bad)";
+  const m=ta.nextElementSibling;m.classList.add("show");
+  m.style.background=p===max?"var(--done-soft)":p?"var(--half-soft)":"var(--bad-soft)";
+  m.style.borderLeftColor=p===max?"var(--done)":p?"var(--half)":"var(--bad)";
+  m.innerHTML=html;
+}
+function check(n){
+  const e=CFG.ex[n-1],sec=document.getElementById("ex"+n);let tot=0;
+  sec.querySelectorAll(".sol").forEach(s=>s.remove());
+  if(e.type==="mc"){
+    sec.querySelectorAll("li").forEach((li,j)=>{const k=e.items[j][2],sel=li.querySelector("input.mcr:checked"),v=sel?+sel.value:-1,ok=v===k;if(ok)tot++;
+      li.querySelectorAll("label.mco").forEach((l,q)=>{if(q===k)l.classList.add("ok");else if(q===v)l.classList.add("no");});
+      if(!ok){const s=document.createElement("span");s.className="sol";s.textContent="→ "+"ABCD"[k];li.querySelector(".mcopts").after(s);}});
+  } else if(e.type==="info"){
+    sec.querySelectorAll("textarea").forEach(ta=>{const it=e.items[+ta.dataset.i],a=normC(ta.value);
+      const found=a?it.infos.filter(g=>RX(g).some(r=>r.test(a))).length:0,p=Math.min(found,it.need,2);tot+=p;
+      markBox(ta,p,2,`<b>${p} / 2</b> · informazioni giuste: ${p}`+(p<2?`<br><b>Risposta attesa:</b> ${esc(it.model)}`:""));});
+  } else if(e.type==="word"){
+    sec.querySelectorAll("input.gap").forEach(x=>{const acc=e.items[+x.dataset.i][1],ok=acc.map(norm).includes(norm(x.value));
+      if(ok)tot++;x.classList.add(ok?"ok":"no");if(!ok)showSol(x,acc[0]);});
+  } else if(e.type==="gaps"){
+    sec.querySelectorAll("li").forEach((li,j)=>{const ins=[...li.querySelectorAll("input.gap")];let all=true;const it=e.items[j];
+      if(it.combos){const v=ins.map(x=>norm(x.value)).join("|");all=it.combos.some(c=>c.map(norm).join("|")===v);ins.forEach(x=>x.classList.add(all?"ok":"no"));}
+      else ins.forEach(x=>{const acc=it.keys[+x.dataset.g],ok=acc.map(norm).includes(norm(x.value));if(!ok)all=false;x.classList.add(ok?"ok":"no");});
+      if(all)tot++;else showSol(ins[ins.length-1],e.items[j].keys.map(k=>k[0]).join(" … "),true);});
+  } else if(e.type==="story"){
+    sec.querySelectorAll("input.gap").forEach(x=>{const acc=e.keys[+x.dataset.i],ok=acc.map(norm).includes(norm(x.value));
+      if(ok)tot++;x.classList.add(ok?"ok":"no");if(!ok)showSol(x,acc[0],true);});
+  } else if(e.type==="rx1"){
+    sec.querySelectorAll("textarea").forEach(ta=>{const it=e.items[+ta.dataset.i],a=normC(ta.value);
+      const p=a&&RX(it.rx).some(r=>r.test(a))?1:0;tot+=p;markBox(ta,p,1,`<b>${p} / 1</b>`+(p?"":`<br><b>Soluzione:</b> ${esc(it.model)}`));});
+  } else if(e.type==="qa"){
+    sec.querySelectorAll("li").forEach((li,j)=>{const it=e.items[j],tq=li.querySelector(".qa-q"),ta=li.querySelector(".qa-a"),q=normC(tq.value),a=normC(ta.value);
+      const k=it.pairs.findIndex(pp=>q&&new RegExp(pp[0]).test(q)),pq=k>=0?1:0;
+      const pa=a&&(k>=0?[it.pairs[k]]:it.pairs).some(pp=>new RegExp(pp[1]).test(a))?1:0;tot+=pq+pa;
+      markBox(tq,pq,1,`<b>${pq} / 1</b>`+(pq?"":`<br><b>Soluzione:</b> ${esc(it.model)}`));
+      markBox(ta,pa,1,`<b>${pa} / 1</b>`+(pa||!pq?"":`<br><b>Soluzione:</b> ${esc(it.model)}`));});
+  } else if(e.type==="crit2"){
+    sec.querySelectorAll("textarea").forEach(ta=>{const it=e.items[+ta.dataset.i],a=normC(ta.value);
+      const c1=a&&RX(it.c1).every(r=>r.test(a))&&!RX(it.no).some(r=>r.test(a))?1:0, c2=a&&RX(it.c2).every(r=>r.test(a))?1:0, p=c1+c2;tot+=p;
+      markBox(ta,p,2,`<b>${p} / 2</b> · ${esc(e.labels[0])} ${c1?"✓":"✗"} · ${esc(e.labels[1])} ${c2?"✓":"✗"}`+(p<2?`<br><b>Soluzione:</b> ${esc(it.model)}`:""));});
+  }
+  score[n]=tot;setScore(n,tot);lock(n);
+}
+function wScore(){if(!CFG.writing)return {tot:0,done:0};let tot=0,done=0;document.querySelectorAll(`#ex${WN} select`).forEach(s=>{if(s.value!==""){tot+=+s.value;done++;}});return {tot,done};}
+function updW(){const r=wScore();document.getElementById("wtot").innerHTML=`<b>${fmt(r.tot)} / ${CFG.writing.pts}</b>`;setScore(WN,r.tot);}
+function countWords(){const n=(document.getElementById("wtext").value.match(/[A-Za-z’'-]+/g)||[]).length;const e=document.getElementById("wc");
+  e.textContent=n+" parole";e.classList.toggle("good",n>=CFG.writing.min&&n<=CFG.writing.max);}
+function confirmThen(b,fn){
+  if(b.dataset.armed==="1"){clearTimeout(b._t);b.dataset.armed="";b.textContent=b.dataset.label;b.classList.remove("armed");fn();return;}
+  b.dataset.label=b.textContent;b.dataset.armed="1";b.classList.add("armed");
+  b.textContent="Sicuro? Dopo non puoi più cambiare – tocca di nuovo";
+  b._t=setTimeout(()=>{b.dataset.armed="";b.textContent=b.dataset.label;b.classList.remove("armed");},4000);
+}
+function lock(n){
+  if(!state.locked.includes(n)){state.locked.push(n);save();}
+  const sec=document.getElementById("ex"+n);
+  sec.querySelectorAll("input,textarea,select").forEach(x=>x.disabled=true);
+  const b=sec.querySelector(".btn.main");
+  if(b){b.disabled=true;b.textContent="Corretto ✓ – risposte bloccate";b.style.background="var(--mut)";b.style.cursor="default";}
+}
+function finalScore(){
+  for(let n=1;n<=NEX;n++)if(score[n]===undefined)check(n);
+  const res=CFG.parts.map((p,pi)=>{const tot=p.ex.reduce((a,n)=>a+(score[n]||0),0),idx=p.conv.findIndex((c,k)=>k===p.conv.length-1||tot<p.conv[k+1][2]-1e-9);
+    const tb=document.getElementById("convTable"+(pi+1));tb.querySelectorAll("td").forEach(td=>{td.style.background="";td.style.color="";td.style.fontWeight="";});
+    tb.querySelectorAll(`td[data-c="${idx}"]`).forEach(td=>{td.style.background="var(--teal)";td.style.color="#fff";td.style.fontWeight="700";});
+    return {name:p.name,tot,max:p.total,voto:p.conv[idx][1]};});
+  const r=document.getElementById("result");
+  r.innerHTML=res.map(x=>`<div class="big">${x.name}: ${fmt(x.tot)} / ${x.max} · voto ${x.voto}</div>`).join("")+`
+    <div class="rows">${CFG.ex.map((e,i)=>`${i+1} ${e.short} ${fmt(score[i+1])}/${e.pts}`).join(" · ")}</div>
+    <div class="note">Guarda dove hai perso più punti: è lì che devi ripassare.</div>
+    <div class="btns"><button class="btn main" onclick="salvaPDF()">📄 Salva il mio test in PDF</button></div>
+    <div id="sendBox" style="margin-top:14px;border-top:1px solid rgba(244,241,232,.15);padding-top:12px;">
+      <div style="font-weight:700;margin-bottom:6px;">Invia il risultato all'insegnante</div>
+      <input id="stName" placeholder="Nome e cognome" autocomplete="off" style="font:inherit;font-size:15px;padding:8px 10px;border-radius:8px;border:none;width:100%;max-width:320px;">
+      <div class="btns"><button class="btn main" id="sendBtn" onclick="sendResult()">📨 Invia all'insegnante</button></div>
+      <div class="note" id="sendNote"></div>
+    </div>`;
+  state.result={parts:res,voto:res.map(x=>`${x.name} ${x.voto}`).join(" · "),punti:res.map(x=>`${x.name} ${fmt(x.tot)}/${x.max}`).join(" · ")};
+  lock(WN);document.getElementById("calcBtn").disabled=true;state.final=true;save();
+  r.classList.add("show");r.scrollIntoView({behavior:"smooth",block:"center"});
+}
+/* ================= SEND TO THE TEACHER'S GOOGLE FORM ================= */
+const FORM_FIELDS={name:"entry.987123579",voto:"entry.1256142069",punti:"entry.1261436354",errori:"entry.1496790676",writing:"entry.1216252690"};
+function errorsText(){
+  const out=[CFG.label];
+  CFG.ex.forEach((e,i)=>{const n=i+1,rows=[];
+    if(e.type==="mc"){
+      document.querySelectorAll(`#ex${n} li`).forEach((li,j)=>{const it=e.items[j],s=li.querySelector("input.mcr:checked"),v=s?+s.value:-1;if(v===it[2])return;
+        rows.push(`  ${j+1}. ${v<0?"[vuoto]":"ABCD"[v]} → ${"ABCD"[it[2]]}`);});
+    } else if(e.type==="info"){
+      document.querySelectorAll(`#ex${n} li`).forEach((li,j)=>{const ta=li.querySelector("textarea"),m=li.querySelector(".model");
+        if(m&&/^2 \/ 2/.test(m.innerText.trim()))return;rows.push(`  ${j+1}. ${ta.value||"[vuoto]"}  [${m?m.innerText.split("\n")[0]:""}]`);});
+    } else if(e.type==="qa"){
+      document.querySelectorAll(`#ex${n} li`).forEach((li,j)=>{const t=[...li.querySelectorAll("textarea")],m=[...li.querySelectorAll(".model")];
+        if(m.every(x=>/^1 \/ 1/.test(x.innerText.trim())))return;
+        rows.push(`  ${j+1}. Q: ${t[0].value||"[vuoto]"} (${m[0].innerText.split("\n")[0]}) · A: ${t[1].value||"[vuoto]"} (${m[1].innerText.split("\n")[0]})`);});
+    } else if(e.type==="crit2"||e.type==="rx1"){
+      document.querySelectorAll(`#ex${n} li`).forEach((li,j)=>{const ta=li.querySelector("textarea"),m=li.querySelector(".model");
+        if(m&&/^(2 \/ 2|1 \/ 1)/.test(m.innerText.trim()))return;
+        const det=m?m.innerText.split("\n").filter(l=>!/^Soluzione/.test(l)).join(" | "):"";
+        rows.push(`  ${j+1}. ${ta.value||"[vuoto]"}  [${det}]`);});
+    } else if(e.type==="story"){
+      document.querySelectorAll(`#ex${n} input.gap`).forEach((x,j)=>{if(x.classList.contains("ok"))return;const s=x.nextElementSibling;
+        rows.push(`  (${j+1}) ${x.value||"[vuoto]"} → ${s&&s.classList.contains("sol")?s.textContent.replace(/^→\s*/,""):""}`);});
+    } else {
+      document.querySelectorAll(`#ex${n} li`).forEach((li,j)=>{const ins=[...li.querySelectorAll("input.gap")];if(ins.every(x=>x.classList.contains("ok")))return;
+        const s=li.querySelector(".sol");rows.push(`  ${j+1}. ${ins.map(x=>x.value||"[vuoto]").join(" … ")} → ${s?s.textContent.replace(/^→\s*/,""):""}`);});
+    }
+    out.push(`${n}. ${e.short} ${fmt(score[n]||0)}/${e.pts}`+(rows.length?"\n"+rows.join("\n"):" – tutto giusto"));
+  });
+  return out.join("\n\n");
+}
+async function sendResult(){
+  const nm=document.getElementById("stName"),note=document.getElementById("sendNote"),b=document.getElementById("sendBtn");
+  const name=nm.value.trim();
+  if(name.length<3||!/\s/.test(name)){note.textContent="Scrivi nome e cognome.";note.style.color="#ff9aa8";nm.focus();return;}
+  if(!CFG.form){note.textContent="L'invio non è ancora attivo: avvisa l'insegnante.";note.style.color="#ff9aa8";return;}
+  const R=state.result||{};
+  const writing=CFG.writing?(()=>{const w=wScore(),G=CFG.writing.grid;return `Autovalutazione: ${w.tot}/${CFG.writing.pts} (`+[...document.querySelectorAll(`#ex${WN} select`)].map((s,i)=>`${G[i][0]} ${s.value===""?"-":fmt(+s.value)}/${fmt(G[i][2])}`).join(", ")+`)\n\n`+(state.incolla?"⚠ Ha provato a incollare del testo ("+state.incolla+(state.incolla>1?" volte":" volta")+")\n\n":"")+(document.getElementById("wtext").value.trim()||"[vuoto]");})():"Nessun writing in questa prova."+(state.incolla?"\n⚠ Ha provato a incollare del testo ("+state.incolla+(state.incolla>1?" volte":" volta")+")":"");
+  const body=new URLSearchParams();
+  body.append(FORM_FIELDS.name,name);body.append(FORM_FIELDS.voto,String(R.voto||""));
+  body.append(FORM_FIELDS.punti,`${R.punti||""}`+(CFG.tag?` · ${CFG.tag}`:"")+(state.sbloccato?" · dopo sblocco docente":"")+((state.tentativo||1)>1?` · ${state.tentativo}° tentativo`:""));
+  body.append(FORM_FIELDS.errori,errorsText());body.append(FORM_FIELDS.writing,writing);
+  b.disabled=true;b.textContent="Invio in corso…";
+  try{await fetch(CFG.form,{method:"POST",mode:"no-cors",body});state.sent=name;save();showSent(name);}
+  catch(err){b.disabled=false;b.textContent="📨 Invia all'insegnante";note.textContent="Invio non riuscito: controlla la connessione e riprova.";note.style.color="#ff9aa8";}
+}
+function showSent(name){
+  const box=document.getElementById("sendBox");if(!box)return;
+  setTimeout(addRedo,0);
+  box.innerHTML=`<div style="font-weight:700;color:#7ee2a8;">✓ Risultato inviato all'insegnante (${esc(name)}).</div><div class="note">Per rivedere il test a casa: premi «Salva il mio test in PDF» (qui sopra) e scegli <b>Salva come PDF</b>. Poi su Classroom apri il compito, <b>Aggiungi → File</b>, scegli il PDF e premi <b>Consegna</b>. Così lo ritrovi su Classroom da qualsiasi dispositivo.</div>`;
+}
+function addRedo(){
+  const box=document.getElementById("sendBox");if(!box||document.getElementById("redoBtn"))return;
+  const w=document.createElement("div");w.style.marginTop="12px";
+  w.innerHTML=`<button id="redoBtn" class="btn sec">🔁 Rifai da capo per esercitarti</button><div class="note" id="redoNote"></div>`;
+  box.appendChild(w);let armed=false;
+  document.getElementById("redoBtn").onclick=()=>{
+    const n=document.getElementById("redoNote");
+    if(!armed){armed=true;n.textContent="Tutte le risposte di questa prova verranno cancellate da questo dispositivo (il risultato che hai già inviato resta). Se vuoi tenerla, prima salvala in PDF. Premi di nuovo per ricominciare.";n.style.color="#ffd27a";return;}
+    try{localStorage.setItem(CFG.key,JSON.stringify({values:[],locked:[],final:false,tentativo:(state.tentativo||1)+1}));}catch(e){}
+    location.reload();
+  };
+}
+function salvaPDF(){
+  const t=document.title;document.title=("Mock civica e lessico - "+(state.sent||"")).trim();
+  document.querySelectorAll("main textarea").forEach(grow);window.print();setTimeout(()=>document.title=t,1000);
+}
+/* ================= SAVE / RESTORE ================= */
+const state={values:[],locked:[],final:false};
+const fields=()=>[...document.querySelectorAll("main input.gap, main textarea, main select, main input.mcr")];
+function save(){state.values=fields().map(f=>f.type==="radio"?(f.checked?"1":""):f.value);try{localStorage.setItem(CFG.key,JSON.stringify(state));}catch(e){}}
+function grow(t){t.style.height="auto";t.style.height=(t.scrollHeight+4)+"px";}
+function restore(){
+  if(new URLSearchParams(location.search).get("azzera")==="docente"){
+    try{localStorage.removeItem(CFG.key);}catch(e){}
+    history.replaceState(null,"",location.pathname+(CLASSE?"?classe="+CLASSE:""));
+    const n=document.createElement("div");n.className="intro";n.style.cssText="background:var(--done-soft);border-color:var(--done);color:var(--ink);font-weight:700";
+    n.textContent="Mock test azzerato su questo dispositivo: puoi rifarlo da capo.";document.querySelector(".hero").after(n);return;
+  }
+  let d=null;try{d=JSON.parse(localStorage.getItem(CFG.key));}catch(e){}
+  if(!d||!Array.isArray(d.values))return;if(d.sbloccato)state.sbloccato=1;
+  if(d.incolla)state.incolla=d.incolla;
+  if(d.tentativo>1){state.tentativo=d.tentativo;if(!d.values.length&&!d.sent){const n=document.createElement("div");n.className="intro";n.style.cssText="background:var(--done-soft);border-color:var(--done);color:var(--ink);font-weight:700";n.textContent=`Stai rifacendo il mock test (${d.tentativo}° tentativo): parti da capo.`;document.querySelector(".hero").after(n);}}
+  const fs=fields();d.values.forEach((v,i)=>{if(fs[i]){if(fs[i].type==="radio")fs[i].checked=v==="1";else fs[i].value=v;}});
+  (d.locked||[]).forEach(n=>{if(n<=NEX)check(n);});
+  if(document.getElementById("wtext")&&document.getElementById("wtext").value)countWords();
+  if([...document.querySelectorAll(`#ex${WN} select`)].some(x=>x.value!==""))updW();
+  if(d.final)finalScore();
+  if(d.sent){state.sent=d.sent;showSent(d.sent);}
+}
+render();restore();
+/* ================= TEACHER MODE: tap the title 5 times, then the secret word ================= */
+const SECRET="framework";let taps=0,tapTimer=null;
+document.querySelector(".hero h1").addEventListener("click",()=>{taps++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,2000);if(taps>=5){taps=0;openTeacher();}});
+function openTeacher(){
+  if(document.getElementById("tpanel"))return;
+  const d=document.createElement("div");d.id="tpanel";d.className="intro";d.style.cssText="border:2px solid var(--plum);";
+  d.innerHTML=`<b>Area docente</b><br><input id="tpw" type="password" class="gap" style="width:180px;margin-top:6px" placeholder="parola segreta">
+    <button class="btn main" style="margin-left:6px" onclick="teacherLogin()">Entra</button> <button class="btn sec" onclick="this.parentElement.remove()">Chiudi</button>
+    <div id="tmsg" style="font-size:13px;margin-top:6px"></div>`;
+  document.querySelector(".hero").after(d);document.getElementById("tpw").focus();
+}
+function teacherLogin(){
+  const m=document.getElementById("tmsg");
+  if(document.getElementById("tpw").value.trim().toLowerCase()!==SECRET){m.textContent="Parola sbagliata.";m.style.color="var(--bad)";return;}
+  const d=document.getElementById("tpanel");
+  d.innerHTML=`<b>Area docente</b><br>Accanto a ogni esercizio corretto trovi «Sblocca questo esercizio». Oppure:
+    <div class="btns"><button class="btn big" onclick="teacherReset()">Azzera tutto il mock test</button><button class="btn sec" onclick="location.reload()">Esci</button></div>`;
+  state.locked.filter(n=>n<=NEX).forEach(n=>{const b=document.createElement("button");b.className="btn big";b.textContent="🔓 Sblocca questo esercizio";b.onclick=()=>teacherUnlock(n);document.querySelector(`#ex${n} .btns`).appendChild(b);});
+}
+function teacherUnlock(n){save();state.locked=state.locked.filter(x=>x!==n&&x!==WN);state.final=false;delete state.sent;state.sbloccato=1;try{localStorage.setItem(CFG.key,JSON.stringify(state));}catch(e){}location.reload();}
+function teacherReset(){try{localStorage.removeItem(CFG.key);}catch(e){}location.href=location.pathname+"?azzera=docente"+(CLASSE?"&classe="+CLASSE:"");}
+document.addEventListener("input",e=>{if(e.target.matches("textarea"))grow(e.target);if(e.target.closest("main"))save();});
+document.querySelectorAll("main textarea").forEach(grow);
+document.addEventListener("change",e=>{if(e.target.closest("main"))save();});
+
+</script>
+<script>
+/* ================= NIENTE COPIA-INCOLLA nelle risposte ================= */
+(function(){
+  const sel="main input.gap, main textarea";
+  const last=new WeakMap();
+  function warn(el){
+    try{state.incolla=(state.incolla||0)+1;save();}catch(e){}
+    let n=el.parentElement.querySelector(".nopaste");
+    if(!n){n=document.createElement("div");n.className="nopaste";n.style.cssText="font-size:13px;font-weight:700;color:#c0392b;margin:4px 0";el.insertAdjacentElement("afterend",n);}
+    n.textContent="✋ Qui non si può incollare: scrivi tu la risposta.";
+    clearTimeout(n._t);n._t=setTimeout(()=>n.remove(),4000);
+  }
+  ["paste","drop"].forEach(ev=>document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest(sel);if(el){e.preventDefault();warn(el);}},true));
+  document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches(sel))last.set(e.target,e.target.value);});
+  document.addEventListener("beforeinput",e=>{
+    const el=e.target;if(!el.matches||!el.matches(sel))return;
+    last.set(el,el.value);
+    if(/^insertFrom(Paste|Drop)/.test(e.inputType)||((e.data||"").length>30)){e.preventDefault();warn(el);}
+  },true);
+  document.addEventListener("input",e=>{
+    const el=e.target;if(!el.matches||!el.matches(sel))return;
+    const prev=last.has(el)?last.get(el):"";
+    if(el.value.length-prev.length>30){el.value=prev;warn(el);e.stopImmediatePropagation();try{save();}catch(x){}}
+    else last.set(el,el.value);
+  },true);
+})();
+</script>
+<script>
+/* ================= AUTOVALUTAZIONE DEL WRITING OBBLIGATORIA ================= */
+function wCheck(btn){
+  const t=document.getElementById("wtext"),box=t&&t.closest('[id^="ex"]');
+  const sels=box?[...box.querySelectorAll("select")]:[];
+  const empty=sels.filter(s=>s.value==="");
+  const old=btn.parentElement.querySelector(".wcheck");if(old)old.remove();
+  if(!t||!t.value.trim()||!empty.length)return true;
+  const n=document.createElement("div");n.className="wcheck";n.style.cssText="font-size:14px;font-weight:700;color:#c0392b;margin-top:6px";
+  n.textContent="✋ Prima autovaluta il tuo writing con la griglia: mancano "+empty.length+(empty.length>1?" voci":" voce")+". Altrimenti il writing vale 0.";
+  btn.insertAdjacentElement("afterend",n);
+  empty[0].scrollIntoView({behavior:"smooth",block:"center"});empty.forEach(s=>{s.style.outline="3px solid #c0392b";s.addEventListener("change",()=>s.style.outline="",{once:true});});
+  return false;
+}
+</script>
+<style>main, main *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;} main input, main textarea{-webkit-user-select:text;user-select:text;}</style>
+<script>
+/* ================= NIENTE COPIA del testo degli esercizi ================= */
+(function(){
+  const inField=el=>el&&el.closest&&el.closest("input,textarea");
+  ["copy","cut"].forEach(ev=>document.addEventListener(ev,e=>{
+    const a=document.activeElement;
+    if(inField(a)&&a.closest("main"))return;      /* dentro la propria risposta si può */
+    if(e.target.closest&&e.target.closest("main")||document.getSelection().toString()){e.preventDefault();}
+  },true));
+  document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest("main")&&!inField(e.target))e.preventDefault();},true);
+  document.addEventListener("selectstart",e=>{if(e.target.closest&&e.target.closest("main")&&!inField(e.target))e.preventDefault();},true);
+})();
+</script>
+</body>
+</html>
