@@ -22,7 +22,7 @@
      Basta questo file: le pagine non vanno toccate.
      I dati gia' registrati nel database restano dove sono.
      ===================================================================== */
-  var ATTIVO = false;   // spento il 16 ottobre 2026: dati azzerati, non serve durante l'anno
+  var ATTIVO = true;    // riacceso l'11 dicembre 2026 su tutto il sito (spento il 16 ottobre 2026)
 
   /* ACCENSIONE PER SINGOLA PAGINA (24 nov 2026)
      Con l'interruttore generale spento, il tracking si accende solo nelle pagine
