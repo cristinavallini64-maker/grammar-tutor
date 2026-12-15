@@ -250,12 +250,13 @@
     <div class="badges">
       <span class="badge">Educazione civica</span><span class="badge">Unit 2 · Healthy Food · Lesson 2</span>
     </div>
-    <p class="lead">First watch the scenes: the text appears as subtitles and there is a question after each sentence. Then read the complete text and do the exercises.</p>
+    <p class="lead">First read the glossary. Then watch the scenes: the text appears as subtitles and there is a question after each sentence. You can read the complete text and do the exercises at any time.</p>
   </div>
 </header>
 
 <nav class="toc">
   <div class="wrap">
+    <a href="#glossary" data-sec="glossary" onclick="event.preventDefault(); goStep(stepOf('glossary'))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M8 7h8M8 11h6"/></svg>Glossary</a>
     <a href="#scenes" data-sec="scenes" onclick="event.preventDefault(); goStep(stepOf('scenes'))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>Scenes</a>
     <a href="#text" data-sec="text" onclick="event.preventDefault(); goStep(stepOf('text'))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>Text</a>
     <a href="#exercises" data-sec="exercises" onclick="event.preventDefault(); goStep(stepOf('exercises'))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Exercises</a>
@@ -265,6 +266,19 @@
 
 <main class="wrap">
   <div class="exnav" id="stepTop"></div>
+
+  <section id="glossary">
+    <div class="sec-head"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M8 7h8M8 11h6"/></svg></span><h2>Glossary</h2></div>
+    <p class="meta">Read the glossary before you start: you will need these words in the scenes and in the exercises.</p>
+    <input type="text" id="glossSearch" placeholder="Search a word in English or Italian…" oninput="renderGlossary()">
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Word</th><th>Meaning</th><th>Italiano</th></tr></thead>
+        <tbody id="glossBody"></tbody>
+      </table>
+    </div>
+    <div class="row"><button onclick="downloadGlossary()">Download glossary (Word)</button></div>
+  </section>
 
   <section id="scenes">
     <div class="sec-head"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span><h2>Scenes</h2></div>
@@ -292,9 +306,8 @@
 
   <section id="text">
     <div class="sec-head"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></span><h2>Text</h2></div>
-    <p class="meta">Here is the complete text of the scenes. It is hidden while you are doing the scenes and becomes available again when you finish.</p>
+    <p class="meta">Here is the complete text of the scenes. You can read it at any time.</p>
     <article class="card" id="textCard">
-      <div class="locknote">The text is hidden while you are doing the scenes. Finish the scenes to read it.</div>
       <h3>Don't throw it away!</h3>
       <div class="text-body" id="textBody"></div>
       <div class="row"><button class="ghost" onclick="downloadText()">Download text (Word)</button></div>
@@ -644,7 +657,30 @@ const LABEL_SVG = '<svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg"
   '<text x="300" y="222" text-anchor="middle" font-size="15" font-weight="700" fill="#334155" font-family="sans-serif">1 teaspoon of sugar = 4 g</text>' +
   '</svg>';
 
-const GLOSSARY = [];
+const GLOSSARY = [
+  ['throw away', 'to put something in the bin', 'buttare via'],
+  ['waste', 'to use or buy something and then not eat or use it', 'sprecare'],
+  ['food waste', 'good food that people throw away', 'spreco alimentare'],
+  ['a third', 'one of three equal parts (1/3)', 'un terzo'],
+  ['the United Nations', 'an organisation of almost all the countries in the world', 'le Nazioni Unite (ONU)'],
+  ['the food that is left', 'the food that nobody eats at the end of a meal', 'il cibo che avanza'],
+  ['fridge', 'a cold cupboard for food in the kitchen', 'frigorifero'],
+  ['carton', 'a paper box for milk or juice', 'cartone, brick'],
+  ['packet', 'a small bag or box with food inside', 'pacchetto, confezione'],
+  ['ham', 'meat from a pig, in thin slices', 'prosciutto'],
+  ['shopping list', 'a list of the things that you need to buy', 'lista della spesa'],
+  ['label', 'the paper on a product with information about it', 'etichetta'],
+  ['best before', 'words on a label: the food is at its best before this date', 'da consumarsi preferibilmente entro'],
+  ['use by', 'words on a label: don\'t eat the food after this date', 'da consumarsi entro'],
+  ['safety', 'when there is no danger', 'sicurezza'],
+  ['quantity', 'how much of something there is', 'quantità'],
+  ['recipe', 'the instructions for cooking a dish', 'ricetta'],
+  ['bin', 'the container for rubbish', 'pattumiera, bidone'],
+  ['goal', 'something that you want to do or reach', 'obiettivo'],
+  ['the 2030 Agenda', 'the plan of the United Nations for a better world', 'l\'Agenda 2030'],
+  ['cut in half', 'to make something 50% smaller', 'dimezzare'],
+  ['health', 'when your body and mind are well', 'salute']
+];
 
 /* ---------- Render text ---------- */
 function renderText() {
@@ -721,9 +757,9 @@ function playSentence(keepAnswers) {
   }, ms));
 }
 
+/* the text and the glossary are always available */
 function lockText(on) {
-  if (S.completed) on = false;
-  document.getElementById('textCard').classList.toggle('locked', on);
+  document.getElementById('textCard').classList.remove('locked');
 }
 
 function startScene() {
@@ -865,7 +901,7 @@ function saveProgress() {
   document.querySelectorAll('#exercises .score').forEach(el => { scores[el.id] = el.textContent; });
   const data = {
     scenes: { idx: S.idx, sub: S.sub, started: S.started, done: S.idx >= SCENES.length, completed: S.completed },
-    step: STEP, fields, fbs, scores, wrong: WRONG
+    v: 2, step: STEP, fields, fbs, scores, wrong: WRONG
   };
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) {}
 }
@@ -917,7 +953,7 @@ function restoreProgress() {
     S.idx = 0; S.sub = 0; updateSteps();
   }
   RESTORING = false;
-  return data.step || 0;
+  return data.v === 2 ? (data.step || 0) : (data.step ? data.step + 1 : 0);
 }
 
 function nextScene() {
@@ -1069,7 +1105,7 @@ function confirmRestart() {
 /* one activity at a time: scenes, text, each exercise, glossary */
 let STEP = 0;
 function steps() {
-  const list = [{ sec: 'scenes', name: 'Scenes' }, { sec: 'text', name: 'Text' }];
+  const list = [{ sec: 'glossary', name: 'Glossary' }, { sec: 'scenes', name: 'Scenes' }, { sec: 'text', name: 'Text' }];
   document.querySelectorAll('#exercises .excard').forEach((c, i) => list.push({ sec: 'exercises', card: i, name: 'Exercise ' + (i + 1) }));
   list.push({ sec: 'flashcards', name: 'Flashcards' });
   return list;
@@ -1100,6 +1136,15 @@ function toggleModel(id, btn) {
   const el = document.getElementById(id);
   el.classList.toggle('show');
   btn.textContent = el.classList.contains('show') ? 'Hide model answer' : 'Show model answer';
+}
+
+/* ---------- Glossary ---------- */
+function renderGlossary() {
+  const q = norm(document.getElementById('glossSearch').value);
+  const rows = GLOSSARY.filter(r => !q || norm(r.join(' ')).includes(q));
+  document.getElementById('glossBody').innerHTML = rows.length
+    ? rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')
+    : '<tr><td colspan="3">No word found.</td></tr>';
 }
 
 /* ---------- Downloads (Word) ---------- */
@@ -1135,7 +1180,14 @@ function downloadText() {
 }
 
 
+function downloadGlossary() {
+  wordFile('Don\'t throw it away! – Glossary',
+    `<h1>Don't throw it away! – Glossary</h1>${NOTE}<table><tr><th>Word</th><th>Meaning</th><th>Italiano</th></tr>${GLOSSARY.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`,
+    'healthy-food-2-glossary.doc');
+}
+
 renderText();
+renderGlossary();
 renderSchema();
 updateSteps();
 drawCover();
