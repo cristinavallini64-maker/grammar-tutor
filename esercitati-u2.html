@@ -147,7 +147,7 @@ input.gap.w{min-width:150px;}
     <h1>Esercizi per imparare</h1>
   </div>
   <div class="intro">
-    Qui trovi <b>undici tipi di esercizio</b>, dal più semplice al più difficile. Ognuno ti fa usare la lingua in un modo diverso: per imparare davvero ti conviene <b>farli tutti</b>.
+    Qui trovi <b>undici tipi di esercizio</b>, più tre tracce di writing in fondo, dal più semplice al più difficile. Ognuno ti fa usare la lingua in un modo diverso: per imparare davvero ti conviene <b>farli tutti</b>.
     Ogni esercizio lo vedi <b>tutto intero</b>, come sul foglio: fallo tutto senza guardare gli appunti, poi premi «Correggi». Sotto ogni errore trovi la soluzione e il <b>perché</b>: leggilo, è la parte che ti serve.
     Per ogni tipo ci sono <b>tre esercizi con frasi diverse</b>: se il primo va male, leggi i perché e prova il secondo. Le risposte restano salvate su questo dispositivo.
   </div>
@@ -440,6 +440,57 @@ if(typeof document!=="undefined"){
   },true));
   document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest("main")&&!inField(e.target))e.preventDefault();},true);
   document.addEventListener("selectstart",e=>{if(e.target.closest&&e.target.closest("main")&&!inField(e.target))e.preventDefault();},true);
+})();
+</script>
+<script>
+/* Sezione Writing in fondo alla pagina Esercitati Unit 2: tracce + rilettura guidata + esempio svolto. Nessun punteggio. */
+const WR={key:"esercitati-u2-writing-v1",min:80,max:100,
+ tasks:[
+  {t:"Your English friend Sam wants to cook a typical Italian dish for his family. Write an email to him: choose a dish, tell him what he needs and explain how to make it. Write 80–100 words.",
+   m:["Hi Sam,","Why don't you make pasta with tomato sauce? It's easy and everybody loves it. For four people you need 400 grams of pasta, a tin of tomatoes, a little oil, some salt and a lot of cheese. You don't need any butter.","First, boil a lot of water in a big pot and add some salt. Then, cook the pasta for ten minutes. In a pan, fry the tomatoes with a little oil. After that, mix the pasta and the sauce. Finally, put some cheese on top. Don't use too much salt!","Write soon,","Marco"]},
+  {t:"Your class is organising a party at school for twenty people. Write a message to your classmates: say what food and drink you have already got, what you still need and how much, and ask who can bring it. Write 80–100 words.",
+   m:["Hi everyone,","The party is on Friday at eleven and there are twenty of us, so we need a lot of food! We've already got some crisps, a few packets of biscuits and two big cakes. We haven't got any drinks, so we need six bottles of water and a few cartons of orange juice. There aren't enough glasses: how many has the school got?","I don't think we need much bread, but we need some ham and cheese for the sandwiches. Who can bring them? And how much money can everyone give? Two euros is enough.","Giulia"]},
+  {t:"An English student, Tom, is coming to your school next month. Write an email to him about the snack bar or the canteen at your school: say what you can buy there, how much things cost, what is good and what is missing. Write 80–100 words.",
+   m:["Hi Tom,","Here is some information about the snack bar at my school. It's small, but there are a lot of things to eat. You can buy sandwiches, slices of pizza and a few kinds of biscuits. A sandwich is two euros and a bottle of water is one euro.","There isn't any hot food and there aren't many healthy snacks: only a few apples and some yoghurt. At break there are too many students and there isn't enough time, so I usually bring a sandwich from home. The pizza is good, but don't eat too much!","Bye,","Luca"]}],
+ check:[
+  ["Contenuto","Hai risposto a <b>tutti i punti</b> della traccia? Hai scritto fra 80 e 100 parole? C'è un saluto all'inizio e alla fine?"],
+  ["Grammatica","Ogni frase ha il <b>soggetto</b> e il <b>verbo</b>? Alla terza persona hai messo la <b>-s</b>? Hai usato <b>some / any</b>, <b>much / many</b>, <b>a lot of</b>, <b>a few / a little</b> nel modo giusto? Parole come money, homework, information, bread sono <b>senza -s</b>?"],
+  ["Lessico","Hai usato le parole della Unit 2 (cibi, bevande, contenitori, verbi di cucina) invece di ripetere sempre le stesse? Ci sono parole italiane o inventate?"],
+  ["Organizzazione","Le idee sono <b>in ordine</b>? Le frasi sono collegate (and, but, so, because, first, then…) o sono un elenco? La punteggiatura c'è?"]]};
+(function(){
+  if(typeof document==="undefined")return;
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  let st={};try{st=JSON.parse(localStorage.getItem(WR.key))||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(WR.key,JSON.stringify(st));}catch(e){}};
+  const N=document.querySelectorAll("#parts .part").length+1;
+  const box=document.createElement("div");box.className="part";box.id="writing";
+  box.innerHTML=`<div class="part-h"><div class="part-n">${N} · Writing</div></div>
+    <div class="rulebox">Qui <b>non c'è punteggio</b>. Scegli una traccia e scrivi <b>80–100 parole</b> senza guardare gli appunti. Quando premi «Ho finito» compaiono le <b>domande per rileggere</b> il tuo testo e un <b>esempio svolto</b> da confrontare con il tuo: l'esempio non è l'unica risposta possibile.</div>`+
+    WR.tasks.map((k,i)=>`<details class="ex" id="wr${i}"><summary><span class="st">Traccia ${i+1} di ${WR.tasks.length}<small>Writing</small></span><span class="ex-score" id="sc-wr${i}">da fare</span></summary><div class="body">
+      <p class="ex-title">${esc(k.t)}</p>
+      <textarea rows="9" data-w="${i}" spellcheck="false" autocapitalize="sentences" autocorrect="off"></textarea>
+      <div class="wcount" id="wc${i}" style="font-size:13px;font-weight:700;color:var(--mut);margin-top:4px">0 parole</div>
+      <div class="btns"><button class="btn main" data-done="${i}">Ho finito: rileggo</button></div>
+      <div id="wfb${i}" style="display:none">
+        <div class="verdict" style="background:#fff7d6;color:#3a3320;font-weight:500"><b>Rileggi il tuo testo con queste domande.</b>${WR.check.map(c=>`<div style="margin-top:8px"><b>${c[0]}.</b> ${c[1]}</div>`).join("")}</div>
+        <div class="verdict" style="background:#e9f3ee;color:#1f3a2c;font-weight:500"><b>Esempio svolto</b> (confrontalo con il tuo, non copiarlo):${k.m.map(p=>`<div style="margin-top:6px">${esc(p)}</div>`).join("")}</div>
+      </div></div></details>`).join("");
+  document.getElementById("parts").after(box);
+  const nav=document.getElementById("nav");if(nav){const a=document.createElement("a");a.href="#writing";a.innerHTML=`${N} · Writing<span></span>`;nav.appendChild(a);}
+  const words=v=>(v.match(/[A-Za-z’'-]+/g)||[]).length;
+  const count=i=>{const ta=box.querySelector(`textarea[data-w="${i}"]`),n=words(ta.value),e=document.getElementById("wc"+i);
+    e.textContent=n+" parole"+(n&&n<WR.min?" · ne servono almeno "+WR.min:n>WR.max+15?" · troppo lungo":"");e.style.color=n>=WR.min&&n<=WR.max+15?"#1f8a4c":"var(--mut)";return n;};
+  const show=i=>{document.getElementById("wfb"+i).style.display="block";document.getElementById("sc-wr"+i).textContent="fatto ✓";};
+  WR.tasks.forEach((k,i)=>{const ta=box.querySelector(`textarea[data-w="${i}"]`);
+    if(st["t"+i])ta.value=st["t"+i];count(i);if(st["d"+i])show(i);
+    ta.addEventListener("input",()=>{st["t"+i]=ta.value;save();count(i);});});
+  box.addEventListener("click",e=>{const b=e.target.closest("[data-done]");if(!b)return;const i=+b.dataset.done,n=count(i);
+    const note=b.parentElement.querySelector(".wnote")||b.parentElement.appendChild(Object.assign(document.createElement("div"),{className:"wnote"}));
+    note.style.cssText="font-size:14px;font-weight:700;color:#c0392b;margin-top:6px;width:100%";
+    if(n<40){note.textContent="✋ Prima scrivi il tuo testo: l'esempio serve per confrontare, non per copiare.";return;}
+    note.textContent="";show(i);if(!st["d"+i]){st["d"+i]=1;save();try{if(window.EFTrack)EFTrack.event("writing:Unit 2 – traccia "+(i+1)+" (parole)",n);}catch(x){}}});
+  /* «Azzera tutto» cancella anche i writing */
+  const oldAzzera=window.azzera;if(typeof oldAzzera==="function")window.azzera=function(b){if(b.dataset.armed==="1"){try{localStorage.removeItem(WR.key);}catch(x){}}return oldAzzera(b);};
 })();
 </script>
 </body>
