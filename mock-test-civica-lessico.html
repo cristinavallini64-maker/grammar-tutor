@@ -164,12 +164,14 @@ const score={};
 const CLASSE=(new URLSearchParams(location.search).get("classe")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 /* Aperto dal sito (senza ?classe=): prova in autonomia, solo punteggio e correzione, niente voto né invio. */
 const AUTO=!CLASSE;
+/* Dal sito le domande aperte non danno punti: si mostra solo la risposta attesa da confrontare. */
+if(AUTO)CFG.ex.forEach((e,i)=>{if(e.type==="info"){CFG.parts.forEach(p=>{if(p.ex.includes(i+1))p.total-=e.pts;});e.pts=0;}});
 if(CLASSE&&CFG.forms&&CFG.forms[CLASSE]){CFG.form=CFG.forms[CLASSE];CFG.label+=" – "+CLASSE;}
 const NEX=CFG.ex.length, WN=NEX+1, MAX={};
 CFG.ex.forEach((e,i)=>MAX[i+1]=e.pts); MAX[WN]=CFG.writing?CFG.writing.pts:0;
 CFG.total=CFG.parts.reduce((a,p)=>a+p.total,0);
-function head(n,title){return `<div class="ex-head"><div class="ex-title"><span class="n">${n}</span>${esc(title)}</div><div class="ex-score" id="sc${n}">___ / ${MAX[n]}</div></div>`;}
-function setScore(n,val){const e=document.getElementById("sc"+n);e.textContent=`${fmt(val)} / ${MAX[n]}`;e.classList.add("got");}
+function head(n,title){return `<div class="ex-head"><div class="ex-title"><span class="n">${n}</span>${esc(title)}</div><div class="ex-score" id="sc${n}">${MAX[n]?"___ / "+MAX[n]:"correzione"}</div></div>`;}
+function setScore(n,val){const e=document.getElementById("sc"+n);e.textContent=MAX[n]?`${fmt(val)} / ${MAX[n]}`:"corretto ✓";e.classList.add("got");}
 function showSol(el,txt,inline){const s=document.createElement("span");s.className="sol"+(inline?" inline":"");s.textContent="→ "+txt;el.after(s);}
 const inp=(cls,attrs)=>`<input class="gap ${cls}" ${attrs} autocomplete="off" autocapitalize="off" spellcheck="false">`;
 const btn=n=>`<div class="btns"><button class="btn main" onclick="confirmThen(this,()=>check(${n}))">Correggi</button></div>`;
@@ -230,6 +232,7 @@ function check(n){
       if(!ok){const s=document.createElement("span");s.className="sol";s.textContent="→ "+"ABCD"[k];li.querySelector(".mcopts").after(s);}});
   } else if(e.type==="info"){
     sec.querySelectorAll("textarea").forEach(ta=>{const it=e.items[+ta.dataset.i],a=normC(ta.value);
+      if(!e.pts){markBox(ta,1,2,`<b>Risposta attesa:</b> ${esc(it.model)}<br>Confronta con la tua: ci sono le stesse informazioni? Le tue frasi sono complete e corrette?`);return;}
       const found=a?it.infos.filter(g=>RX(g).some(r=>r.test(a))).length:0,p=Math.min(found,it.need,2);tot+=p;
       markBox(ta,p,2,`<b>${p} / 2</b> · informazioni giuste: ${p}`+(p<2?`<br><b>Risposta attesa:</b> ${esc(it.model)}`:""));});
   } else if(e.type==="word"){
@@ -284,7 +287,7 @@ function finalScore(){
     return {name:p.name,tot,max:p.total,voto:p.conv[idx][1]};});
   const r=document.getElementById("result");
   r.innerHTML=res.map(x=>`<div class="big">${x.name}: ${fmt(x.tot)} / ${x.max} ${AUTO?"":" · voto "+x.voto}</div>`).join("")+`
-    <div class="rows">${CFG.ex.map((e,i)=>`${i+1} ${e.short} ${fmt(score[i+1])}/${e.pts}`).join(" · ")}</div>
+    <div class="rows">${CFG.ex.map((e,i)=>e.pts?`${i+1} ${e.short} ${fmt(score[i+1])}/${e.pts}`:`${i+1} ${e.short}: solo correzione`).join(" · ")}</div>
     <div class="note">Guarda dove hai perso più punti: è lì che devi ripassare.</div>
     <div class="btns"><button class="btn main" onclick="salvaPDF()">📄 Salva il mio test in PDF</button></div>
     <div id="sendBox" style="margin-top:14px;border-top:1px solid rgba(244,241,232,.15);padding-top:12px;">
@@ -394,6 +397,8 @@ if(AUTO){
   const intro=document.querySelector(".intro");
   if(intro){intro.innerHTML=intro.innerHTML.replace(/\s*con due voti separati/i,"")+" Alla fine vedi <b>il punteggio e gli errori corretti</b>: non c'è voto.";}
   const cb=document.getElementById("calcBtn");if(cb)cb.textContent="Calcola il punteggio";
+  const pb=document.querySelector(".partbar");if(pb)pb.textContent=pb.textContent.replace("(10 punti)","(6 punti)");
+  if(intro)intro.innerHTML=intro.innerHTML.replace("spreco di cibo, 10 punti)","spreco di cibo: 6 punti, più due domande aperte con la sola correzione)");
   ["convTable1","convTable2"].forEach(id=>{const t=document.getElementById(id);if(t&&t.closest(".ex"))t.closest(".ex").style.display="none";});
 }
 render();restore();
