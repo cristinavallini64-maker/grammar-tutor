@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lessico %%NAME%% — The Foundations</title>
+<meta name="description" content="The Foundations · Lessico %%NAME%%: glossario ed esercizio dall'italiano all'inglese e dall'inglese all'italiano.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+%%CSS%%
+<style>
+[hidden]{display:none!important;}
+.step{margin-top:30px;border-top:3px solid #e0a800;padding-top:16px;}
+.step h3{font-family:'Sora',sans-serif;font-weight:800;font-size:22px;line-height:1.2;}
+.step>p{font-size:14.5px;color:var(--sub);margin-top:4px;}
+#q{font:inherit;font-size:16px;width:100%;border:1.5px solid var(--line2);border-radius:9px;padding:9px 12px;background:#fff;outline:none;margin-top:12px;color:var(--ink);}
+#q:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(10,154,60,.12);}
+details.g{background:var(--paper2);border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden;}
+details.g>summary{cursor:pointer;padding:12px 16px;font-family:'Sora',sans-serif;font-weight:800;font-size:15.5px;}
+details.g>summary span{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:12px;color:var(--mut);margin-left:6px;white-space:nowrap;}
+details.g table{margin:0;font-size:15.5px;border:none;table-layout:fixed;}
+details.g td{border:none;border-top:1px solid var(--line);padding:9px 16px;vertical-align:top;width:50%;overflow-wrap:break-word;}
+details.g td[lang=en]{font-weight:700;color:var(--teal2);} details.g td:first-child{font-weight:700;}
+details.g td:last-child:not([lang]){font-weight:400;}
+.gd button{font-size:14px;padding:10px;}
+.nt{display:block;font-weight:400;font-size:13.5px;line-height:1.4;color:var(--sub);}
+.dir{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+.dir button{flex:1 1 220px;font-family:'Sora',sans-serif;font-weight:800;font-size:16px;padding:14px;border-radius:12px;border:2px solid var(--line2);background:var(--paper2);color:var(--ink);cursor:pointer;}
+.dir button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin-top:12px;}
+.grid button{text-align:left;font-family:'Sora',sans-serif;font-weight:800;font-size:15px;line-height:1.3;color:var(--ink);background:var(--paper2);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;cursor:pointer;}
+.grid button:hover{border-color:var(--teal);}
+.grid button span{display:block;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:12px;color:var(--mut);margin-top:3px;}
+.grid button.all{border-color:var(--done);background:var(--done-soft);}
+.grid button.mix{grid-column:1/-1;border-color:var(--plum);color:var(--plum2);}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--plum);outline-offset:2px;}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;color:var(--sub);}
+.bar{height:8px;border-radius:5px;background:rgba(27,29,23,.1);overflow:hidden;margin:12px 0 22px;}
+.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s;}
+.ask{font-size:14px;color:var(--sub);}
+.word{font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(24px,6vw,34px);line-height:1.2;margin:4px 0 16px;overflow-wrap:break-word;}
+input.gap.ans{width:100%;font-size:19px;padding:9px 12px;}
+.fb{margin-top:14px;border-radius:10px;padding:12px 14px;font-size:16px;}
+.fb.ok{background:var(--done-soft);color:#146c3c;} .fb.ko{background:var(--bad-soft);color:#9b2525;}
+.fb b{color:var(--ink);} .fb .nt{margin-top:4px;font-size:14.5px;}
+.miss{list-style:none;margin-top:10px;} .miss li{border-top:1px dashed var(--line2);padding:7px 0;font-size:15.5px;} .miss b{color:var(--teal2);}
+@media print{details.g{break-inside:auto;} #es,#gloss .noprint{display:none!important;}}
+</style>
+<script>window.EF_TRACKER_ON=true;window.EF_PAGE_NAME="%%PAGE%%";</script>
+<script src="https://cristinavallini64-maker.github.io/grammar-tutor/tracker.js"></script>
+</head>
+<body>
+<header>
+  <div><span class="logo">%%NAME%% · Lessico</span><span class="logo-sub">The Foundations</span></div>
+  <div><button class="hbtn" id="reset">↺ Azzera tutto</button> <a href="javascript:window.close()" class="hbtn">✕ Chiudi</a></div>
+</header>
+<main class="sheet">
+ <div id="home">
+  <div class="hero"><h2>The Foundations · Lessico</h2><h1>%%TIT%%</h1></div>
+  <div class="intro">%%DESC%%.<br>Prima <b>leggi il glossario</b>, poi <b>esercitati</b> nei due versi: dall'italiano all'inglese e dall'inglese all'italiano.</div>
+  <section class="step" id="gloss">
+    <h3>1 · Glossario</h3>
+    <p>Scegli il verso, poi tocca un argomento per vedere le parole, oppure cercane una.</p>
+    <div class="dir gd noprint"><button data-v="0">Inglese → italiano</button><button data-v="1">Italiano → inglese</button></div>
+    <input id="q" class="noprint" type="search" placeholder="Cerca in inglese o in italiano…" aria-label="Cerca nel glossario" autocomplete="off">
+    <div id="glist"></div>
+    <div class="btns noprint"><button class="btn sec" id="openall">Apri tutto</button><button class="btn sec" id="word">⬇ Scarica in Word</button></div>
+  </section>
+  <section class="step" id="es">
+    <h3>2 · Esercitati</h3>
+    <p>Scegli da che lingua partire, poi l'argomento. Le parole sbagliate tornano finché non le sai.</p>
+    <div class="dir"><button data-d="0" aria-pressed="true">Italiano → inglese</button><button data-d="1" aria-pressed="false">Inglese → italiano</button></div>
+    <div class="grid" id="grid"></div>
+  </section>
+ </div>
+ <div id="play" hidden></div>
+</main>
+<p class="footer">Materiali predisposti a cura dell'insegnante utilizzando strumenti digitali avanzati</p>
+<script>
+const CFG=%%CFG%%;
+/* parola: [inglese, italiano, nota, altre risposte inglesi, altre risposte italiane] */
+const W=[];CFG.g.forEach((g,i)=>g[1].forEach(w=>W.push({en:w[0],it:w[1],n:w[2],ae:w[3],ai:w[4],g:i})));
+const par=s=>s.replace(/\([^)]*\)/g,' ');
+function base(s){return s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.…!?,;:"«»“”]/g,' ');}
+function nEn(s){s=base(par(s)).replace(/can't|cannot/g,'can not').replace(/won't/g,'will not').replace(/n't\b/g,' not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/'d\b/g,' would').replace(/\b(it|that|what|she|he|there|who|how)'s\b/g,'$1 is')
+  .replace(/'/g,'').replace(/[-–]/g,' ').replace(/\b(my|your|his|her|their|our)\b(?= )/g,' ').replace(/\b(somebody)\b/g,'someone').replace(/\bmovie/g,'film').replace(/\s+/g,' ').trim();
+  return s.replace(/^(to|the|a|an) (?=.)(?!(best|worst|farthest|furthest|least|most)\b)/,'');}
+function nIt(s){return base(par(s)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['-]/g,' ').replace(/\s+/g,' ').trim().replace(/^(il|lo|la|i|gli|le|l|un|uno|una) (?=.)(?!(migliore|peggiore|meglio|peggio|piu|meno|minimo|massimo)\b)/,'');}
+const soft=s=>s.split(' ').map(w=>w.length>3?w.replace(/[aeio]$/,''):w).join(' ');
+const vEn=w=>[w.en,...w.ae].flatMap(x=>[x,...x.split(' / ')]).map(nEn).filter(Boolean);
+const vIt=w=>[w.it,...w.ai].flatMap(x=>[x,...x.split(' / ')]).map(nIt).filter(Boolean);
+/* stesso significato: confronta anche la parte tra parentesi, così «mai (nelle domande)» resta diverso da «mai (nelle negative)» */
+const raw=(list,f)=>list.flatMap(x=>x.split(' / ')).map(x=>{const p=(x.match(/\(([^)]*)\)/)||[])[1]||'';return f(x)+'|'+p;});
+function answers(w,d){
+  if(d===0){const mine=new Set(raw([w.it],nIt));return [...new Set(W.filter(x=>x===w||raw([x.it,...x.ai],nIt).some(r=>mine.has(r))).flatMap(vEn))];}
+  const mine=new Set(raw([w.en],nEn));return [...new Set(W.filter(x=>x===w||raw([x.en,...x.ae],nEn).some(r=>mine.has(r))).flatMap(vIt))];}
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;const m=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)m[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])m[i][j]=Math.min(m[i][j],m[i-2][j-2]+1);}return m[a.length][b.length];}
+/* 2 = giusta, 1 = giusta con un errore di scrittura, 0 = sbagliata */
+function check(w,d,val){const n=d?nIt:nEn,v=n(val);if(!v)return 0;const A=answers(w,d);if(A.includes(v))return 2;
+  if(W.some(x=>(d?vIt(x):vEn(x)).includes(v)))return 0;          /* è un'altra parola del glossario */
+  if(d&&A.some(a=>soft(a)===soft(v)))return 2;
+  return A.some(a=>a.length>=5&&a[0]===v[0]&&lev(a,v)===1)?1:0;}
+if(typeof document!=='undefined'){(function(){
+  const $=s=>document.querySelector(s),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  let st={d:0,v:0,best:{}};try{st=Object.assign(st,JSON.parse(localStorage.getItem(CFG.key))||{});}catch(e){}
+  const save=()=>{try{localStorage.setItem(CFG.key,JSON.stringify(st));}catch(e){}};
+  const DN=['IT→EN','EN→IT'],DL=['Italiano → inglese','Inglese → italiano'];
+  function gloss(q){q=base(q||'').trim();let h='';CFG.g.forEach(g=>{const l=g[1].filter(w=>!q||base([w[0],w[1],...w[3],...w[4]].join(' | ')).includes(q));if(!l.length)return;
+      h+=`<details class="g"${q?' open':''}><summary>${esc(g[0])}<span>${l.length} ${l.length===1?'parola':'parole'}</span></summary><table>`+(st.v?[...l].sort((a,b)=>nIt(a[1]).localeCompare(nIt(b[1]),'it')):l).map(w=>{const e=`<td lang="en">${esc(w[0])}${w[2]?`<span class="nt">${esc(w[2])}</span>`:''}</td>`,i=`<td>${esc(w[1])}</td>`;return '<tr>'+(st.v?i+e:e+i)+'</tr>';}).join('')+'</table></details>';});
+    $('#glist').innerHTML=h||'<p style="margin-top:12px">Nessuna parola trovata.</p>';lab();}
+  const lab=()=>{$('#openall').textContent=[...document.querySelectorAll('details.g')].every(x=>x.open)?'Chiudi tutto':'Apri tutto';};
+  const gd=()=>{document.querySelectorAll('.gd button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===st.v)));const o=[...document.querySelectorAll('details.g')].map(x=>x.open);gloss($('#q').value);if(!$('#q').value)document.querySelectorAll('details.g').forEach((x,i)=>x.open=!!o[i]);};
+  document.querySelectorAll('.gd button').forEach(b=>b.onclick=()=>{st.v=+b.dataset.v;save();gd();});
+  $('#q').addEventListener('input',e=>gloss(e.target.value));
+  $('#glist').addEventListener('toggle',lab,true);
+  $('#openall').onclick=()=>{const a=[...document.querySelectorAll('details.g')],o=!a.every(x=>x.open);a.forEach(x=>x.open=o);};
+  $('#word').onclick=()=>{const h='<html><head><meta charset="utf-8"></head><body style="font-family:Arial;font-size:11pt"><h1>'+esc(CFG.unit)+' – Glossario</h1>'+CFG.g.map(g=>'<h2>'+esc(g[0])+'</h2><table border="1" cellpadding="5" style="border-collapse:collapse;width:100%">'+g[1].map(w=>`<tr><td width="50%"><b>${esc(w[0])}</b>${w[2]?'<br><i>'+esc(w[2])+'</i>':''}</td><td width="50%">${esc(w[1])}</td></tr>`).join('')+'</table>').join('')+'</body></html>';
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/msword'}));a.download=CFG.key.replace('lessico2','glossario')+'.doc';document.body.appendChild(a);a.click();a.remove();};
+  function grid(){document.querySelectorAll('#es .dir button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===st.d)));
+    $('#grid').innerHTML=CFG.g.map((g,i)=>{const b=st.best[st.d+'_'+i];return `<button data-g="${i}" class="${b===100?'all':''}">${esc(g[0])}<span>${b===undefined?g[1].length+' parole · da fare':b===100?'✓ tutte giuste':'miglior risultato: '+b+'%'}</span></button>`;}).join('')+'<button data-g="-1" class="mix">Ripasso misto<span>20 parole a caso da tutti gli argomenti</span></button>';}
+  document.querySelectorAll('#es .dir button').forEach(b=>b.onclick=()=>{st.d=+b.dataset.d;save();grid();});
+  $('#grid').onclick=e=>{const b=e.target.closest('button');if(b)start(+b.dataset.g);};
+  const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  let S;
+  function start(g,only){const l=only||(g<0?mix(W).slice(0,20):W.filter(w=>w.g===g));S={g,d:st.d,q:mix(l),tot:l.length,ok:0,first:0,seen:new Set(),miss:[],part:!!only};
+    $('#home').hidden=true;$('#play').hidden=false;window.scrollTo(0,0);ask();}
+  function home(){$('#play').hidden=true;$('#home').hidden=false;grid();$('#es').scrollIntoView();}
+  const title=()=>S.g<0?'Ripasso misto':CFG.g[S.g][0];
+  function ask(){const w=S.q[0];
+    $('#play').innerHTML=`<div class="top"><span>${esc(title())} · ${DL[S.d]}</span><button class="btn sec" id="back">← Torna alle parole</button></div><div class="bar"><i style="width:${S.ok/S.tot*100}%"></i></div>
+      <p class="ask">${S.d?'Come si dice in italiano?':'Come si dice in inglese?'}${S.g<0?' · '+esc(CFG.g[w.g][0]):''}</p><div class="word"${S.d?' lang="en"':''}>${esc(S.d?w.en:w.it)}</div>
+      <form id="f"><input class="gap ans" id="a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="La tua risposta"><div id="fb" aria-live="polite"></div><div class="btns"><button class="btn main" id="go">Controlla</button><button type="button" class="btn sec" id="dk">Non lo so</button></div></form>`;
+    $('#back').onclick=home;$('#a').focus();let done=false;
+    const judge=r=>{done=true;const val=$('#a').value.trim(),sol=S.d?w.it:w.en,nw=!S.seen.has(w);S.seen.add(w);$('#a').disabled=true;$('#dk').hidden=true;$('#go').textContent='Avanti';
+      S.q.shift();const good=()=>{S.ok++;if(nw)S.first++;};
+      if(r)good();else{S.q.splice(Math.min(3,S.q.length),0,w);if(nw)S.miss.push(w);}
+      $('#a').className='gap ans '+(r===2?'ok':r===1?'half':'no');
+      const nt=w.n?`<span class="nt" lang="en">${esc(w.n)}</span>`:'';
+      const n=S.d?nIt:nEn,same=n(val)===n(sol);
+      $('#fb').innerHTML=r?`<div class="fb ok">✓ Giusto${r===1?`, ma attenzione a come si scrive: <b>${esc(sol)}</b>`:same?'':` · nel glossario: <b>${esc(sol)}</b>`}${nt}</div>`
+        :`<div class="fb ko">${val?'✗ No. ':''}La risposta è <b>${esc(sol)}</b>${nt}</div>`;
+      document.querySelector('.bar i').style.width=S.ok/S.tot*100+'%';
+      $('#go').focus();};
+    $('#f').onsubmit=e=>{e.preventDefault();if(done){S.q.length?ask():end();return;}if(!$('#a').value.trim()){$('#a').focus();return;}judge(check(w,S.d,$('#a').value));};
+    $('#dk').onclick=()=>{$('#a').value='';judge(0);};}
+  function end(){const p=Math.round(S.first/S.tot*100),k=S.d+'_'+S.g;
+    if(!S.part){if(S.g>=0&&(st.best[k]===undefined||p>st.best[k])){st.best[k]=p;save();}
+      try{if(window.EFTrack)EFTrack.event('punteggio:★ '+DN[S.d]+' · '+title(),p);}catch(e){}}
+    $('#play').innerHTML=`<div class="top"><span>${esc(title())} · ${DL[S.d]}</span></div><div class="result show"><div class="big">${S.first} su ${S.tot}</div><div class="rows">giuste al primo tentativo</div></div>`+
+      (S.miss.length?`<p style="margin-top:16px;font-weight:700">Parole da ripassare</p><ul class="miss">${S.miss.map(w=>`<li><b lang="en">${esc(w.en)}</b> = ${esc(w.it)}</li>`).join('')}</ul>`:'<p style="margin-top:16px;font-weight:700">Le sai tutte!</p>')+
+      `<div class="btns">${S.miss.length?'<button class="btn main" id="r1">Rifai solo queste</button>':''}<button class="btn ${S.miss.length?'sec':'main'}" id="r2">${S.d?'Italiano → inglese':'Inglese → italiano'}</button><button class="btn sec" id="r3">Scegli un altro argomento</button></div>`;
+    window.scrollTo(0,0);const ms=S.miss,g=S.g;if(ms.length)$('#r1').onclick=()=>start(g,ms);$('#r2').onclick=()=>{st.d=1-S.d;save();start(g);};$('#r3').onclick=home;}
+  $('#reset').onclick=e=>{const b=e.target;if(b.dataset.s){st={d:st.d,v:st.v,best:{}};save();b.textContent='↺ Azzera tutto';delete b.dataset.s;home();}else{b.dataset.s=1;b.textContent='Sicuro? Tocca ancora';setTimeout(()=>{b.textContent='↺ Azzera tutto';delete b.dataset.s;},3500);}};
+  gd();grid();
+  /* niente incolla nelle risposte */
+  ['paste','drop'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.id==='a')e.preventDefault();},true));
+})();}
+if(typeof module!=='undefined')module.exports={W,check,answers,CFG};
+</script>
+</body>
+</html>
