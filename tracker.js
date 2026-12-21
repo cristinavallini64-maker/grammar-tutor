@@ -102,7 +102,8 @@
   var CONFIG = {
     SCHOOL_DOMAIN:    "iisprimolevi.org",
     GOOGLE_CLIENT_ID: "634797265478-onbutlhkvgga133qf1n6imb8a1difce0.apps.googleusercontent.com",
-    WORKER_URL:       "https://tracker.cristinavallini64.workers.dev"
+    WORKER_URL:       "https://tracker.cristinavallini64.workers.dev",
+    PROGRESS_URL:     "https://progressi.cristinavallini64.workers.dev"
   };
   /* ============================================ */
 
@@ -113,6 +114,78 @@
     if (window.EF_PAGE_NAME) return String(window.EF_PAGE_NAME);  // nome leggibile (es. due recupero-u1 in repo diversi)
     return (location.pathname.split("/").pop() || location.pathname);
   }
+
+  /* =====================================================================
+     SALVATAGGIO DEI PROGRESSI SUL SERVER (21 dic 2026)
+     Le pagine salvano i progressi nel browser (localStorage). Qui si tiene
+     traccia delle chiavi che la pagina usa; dopo il login le si manda al Worker
+     "progressi", legate all'account della scuola. Se lo studente apre la pagina
+     su un altro dispositivo, dopo il login ritrova i suoi progressi.
+     L'email la verifica il Worker con Google: qui non si salva da nessuna parte.
+     ===================================================================== */
+  var SYNC = (function () {
+    var LS; try { LS = window.localStorage; } catch (e) { return { login: function () {}, ready: false }; }
+    var pageId = location.hostname + location.pathname.replace(/\/index\.html$/, "/");
+    var TSKEY = "ef_sync_ts:" + pageId;
+    var used = {}, removed = {}, acted = false, sid = null, timer = null, busy = false;
+    var oGet = Storage.prototype.getItem, oSet = Storage.prototype.setItem, oRem = Storage.prototype.removeItem;
+    function mine(k) { return typeof k === "string" && k.indexOf("ef_") !== 0; }
+    function localTs() { return +(oGet.call(LS, TSKEY) || 0); }
+    function changed() {
+      if (!acted) return;                         // scritture automatiche al caricamento: non sono progressi
+      oSet.call(LS, TSKEY, String(Date.now()));
+      if (sid) { clearTimeout(timer); timer = setTimeout(upload, 2500); }
+    }
+    Storage.prototype.getItem = function (k) { if (this === LS && mine(k)) used[k] = 1; return oGet.apply(this, arguments); };
+    Storage.prototype.setItem = function (k, v) {
+      var r = oSet.apply(this, arguments);
+      if (this === LS && mine(k)) { used[k] = 1; delete removed[k]; changed(); }
+      return r;
+    };
+    Storage.prototype.removeItem = function (k) {
+      var r = oRem.apply(this, arguments);
+      if (this === LS && mine(k)) { used[k] = 1; removed[k] = 1; changed(); }
+      return r;
+    };
+    function act(e) { var t = e.target; if (t && t.closest && t.closest("#ef-login-overlay")) return; acted = true; }
+    ["keydown", "input", "click", "change"].forEach(function (ev) { document.addEventListener(ev, act, true); });
+
+    function call(path, body) {
+      return fetch(CONFIG.PROGRESS_URL + path, {
+        method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify(body), keepalive: true
+      }).then(function (r) { return r.json(); });
+    }
+    function upload() {
+      if (!sid || busy) return;
+      var data = {}, n = 0;
+      Object.keys(used).forEach(function (k) { var v = oGet.call(LS, k); if (v !== null || removed[k]) { data[k] = v; n++; } });
+      if (!n) return;
+      busy = true;
+      call("/set", { sid: sid, page: pageId, ts: localTs() || Date.now(), data: data })
+        .catch(function () {}).then(function () { busy = false; });
+    }
+    window.addEventListener("pagehide", upload);
+    document.addEventListener("visibilitychange", function () { if (document.hidden) upload(); });
+
+    function login(credential) {
+      return call("/get", { credential: credential, page: pageId }).then(function (d) {
+        if (!d || !d.ok) return;
+        sid = d.sid;
+        var data = d.data || {}, keys = Object.keys(data);
+        if (keys.length && d.ts > localTs()) {
+          // sul server ci sono progressi piu' recenti: si copiano nel browser e si ricarica la pagina
+          keys.forEach(function (k) { if (data[k] === null) oRem.call(LS, k); else oSet.call(LS, k, data[k]); });
+          oSet.call(LS, TSKEY, String(d.ts));
+          try { sessionStorage.setItem("ef_resume_cred", credential); } catch (e) {}
+          location.reload();
+          return "reload";
+        }
+        if (localTs() > (d.ts || 0)) upload();
+      }).catch(function () {});
+    }
+    return { login: login, ready: true };
+  })();
 
   /* Punteggi che non sono partiti (rete assente, login non ancora fatto):
      restano in coda e vengono rimandati appena possibile.
@@ -229,6 +302,9 @@
 
   /* ---- login con Google ---- */
   function showLogin() {
+    var rc = null;
+    try { rc = sessionStorage.getItem("ef_resume_cred"); sessionStorage.removeItem("ef_resume_cred"); } catch (e) {}
+    if (rc) { onCredential({ credential: rc, resumed: true }); return; }
     var ov = document.createElement("div");
     ov.id = "ef-login-overlay";
     ov.style.cssText =
@@ -293,7 +369,8 @@
           leaves = 0; awaySeconds = 0; out = false; outSince = 0; lastTick = Date.now();   // il tempo del login non conta come uscita
           early.forEach(function (p) { p.email = email; send(p, false); }); early = [];
           retryQ();
-          sha256hex(String(email).trim().toLowerCase()).then(function (h) { if (h === DOCENTE_HASH) askRemember(); });
+          if (!resp.resumed) sha256hex(String(email).trim().toLowerCase()).then(function (h) { if (h === DOCENTE_HASH) askRemember(); });
+          SYNC.login(resp.credential);
         } else {
           var err = document.getElementById("ef-login-err");
           if (err) err.textContent = (d && d.error) || "Accesso non consentito.";
