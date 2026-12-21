@@ -229,9 +229,8 @@ if(typeof document!=='undefined'){(function(){
       const nt=w.n?`<span class="nt" lang="en">${esc(w.n)}</span>`:'';
       const n=S.d?nIt:nEn,same=n(val)===n(sol);
       $('#fb').innerHTML=r?`<div class="fb ok">✓ Giusto${r===1?`, ma attenzione a come si scrive: <b>${esc(sol)}</b>`:same?'':` · nel glossario: <b>${esc(sol)}</b>`}${nt}</div>`
-        :`<div class="fb ko">${val?'✗ No. ':''}La risposta è <b>${esc(sol)}</b>${nt}${S.d&&val?'<div class="btns"><button type="button" class="btn sec" id="mine">La mia vuol dire la stessa cosa</button></div>':''}</div>`;
+        :`<div class="fb ko">${val?'✗ No. ':''}La risposta è <b>${esc(sol)}</b>${nt}</div>`;
       document.querySelector('.bar i').style.width=S.ok/S.tot*100+'%';
-      const m=$('#mine');if(m)m.onclick=()=>{const i=S.q.indexOf(w);if(i>=0)S.q.splice(i,1);if(nw)S.miss.pop();good();$('#fb').innerHTML=`<div class="fb ok">Va bene, vale come giusta. Nel glossario: <b>${esc(sol)}</b></div>`;$('#a').className='gap ans ok';document.querySelector('.bar i').style.width=S.ok/S.tot*100+'%';$('#go').focus();};
       $('#go').focus();};
     $('#f').onsubmit=e=>{e.preventDefault();if(done){S.q.length?ask():end();return;}if(!$('#a').value.trim()){$('#a').focus();return;}judge(check(w,S.d,$('#a').value));};
     $('#dk').onclick=()=>{$('#a').value='';judge(0);};}
