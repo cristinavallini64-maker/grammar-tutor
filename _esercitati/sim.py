@@ -13,7 +13,10 @@ J=lambda a,b:len(w(a)&w(b))/max(1,len(w(a)|w(b)))
 n=0
 for (la,a),(lb,b) in itertools.combinations(S,2):
   if len(w(a))>=4 and len(w(b))>=4 and J(a,b)>=.45:n+=1;print('DENTRO %.2f'%J(a,b),la,'|',a[:85],'||',lb,'|',b[:85])
-o=open(G+sys.argv[2],encoding='utf-8').read();old=[re.sub(r'<br>|^.*?:<br>',' ',x) for x in re.findall(r'"(?:q|a)":\s*"((?:[^"\\]|\\.){15,400})"',o)];old=[x.split('<br>')[-1] if False else re.sub(r'^[^:]*\?:\s*|^Completa[^:]*:\s*|^Riscrivi[^:]*:\s*|^Traduci[^:]*:\s*','',x) for x in old]
+o=open(G+sys.argv[2],encoding='utf-8').read()
+old=[re.sub(r'<br>|___',' ',x) for x in re.findall(r'"(?:q|a)":\s*"((?:[^"\\]|\\.){12,400})"',o)]
+old+=[re.sub(r'<br>|___',' ',a or b) for a,b in re.findall(r"""\b(?:q|a|s|sentence|en|it|wrong|correct|answer)\s*:\s*(?:"((?:[^"\\]|\\.){12,300})"|'((?:[^'\\]|\\.){12,300})')""",o)]
+old=[re.sub(r'^[^:]*?(Completa|Riscrivi|Traduci|Scrivi)[^:]*:\s*','',x) for x in old]
 m=0
 for la,a in S:
   if len(w(a))<4:continue

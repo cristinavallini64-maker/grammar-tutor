@@ -129,6 +129,7 @@ details.ex .body{padding:14px 18px 16px;}
 input.gap.w{min-width:150px;}
 .what{display:block;margin-top:5px;font-size:13.5px;line-height:1.45;color:#9b2525;} .what.in{display:inline;margin:0;}
 .typo{display:block;font-size:13px;font-weight:700;color:#8a6500;margin-top:3px;}
+.items u{text-decoration-thickness:2px;text-underline-offset:3px;font-weight:700;}
 .btn.redo{background:transparent;color:var(--ink);border:1.5px solid var(--line2);}
 </style>
 
@@ -168,6 +169,7 @@ function normC(s){s=String(s==null?'':s).replace(/[—–]/g,' ').replace(/\s-\s
 const norm=s=>normC(s).replace(/,/g,"").replace(/^'(d|m|s|re) /,"$1 ").replace(/\s+/g," ").trim();
 const normW=s=>norm(s).replace(/^(a|an|the) /,"");
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const fmtQ=s=>esc(s).replace(/\[\[(.+?)\]\]/g,"<u>$1</u>");
 function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];}for(let j=1;j<=b.length;j++)m[0][j]=j;
   for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
     if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])m[i][j]=Math.min(m[i][j],m[i-2][j-2]+1);}
@@ -270,7 +272,7 @@ function body(e){
       if(m){h+=`<b>(${k+1})</b> ${inp("",`data-i="${k}"`)} <span class="vb">(${esc(m[1])})</span>`;k++;} else h+=esc(p);});
     h+='</p><div class="whylist"></div>';
   } else {
-    h+='<ol class="items">';e.items.forEach((it,j)=>h+=`<li><span class="num">${j+1}</span><span>${esc(it.q)}</span><textarea rows="2" data-i="${j}" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><div class="model"></div></li>`);h+='</ol>';
+    h+='<ol class="items">';e.items.forEach((it,j)=>h+=`<li><span class="num">${j+1}</span><span>${fmtQ(it.q)}</span><textarea rows="2" data-i="${j}" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><div class="model"></div></li>`);h+='</ol>';
   }
   h+=`<div class="verdict" style="display:none"></div><div class="btns"><button class="btn main" onclick="check('${e.id}')">Correggi</button><button class="btn redo" style="display:none" onclick="redo('${e.id}')">🔁 Rifai questo esercizio</button></div>`;
   return h;
