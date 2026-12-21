@@ -36,6 +36,20 @@ header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;ba
 .xp-fill{height:100%;background:linear-gradient(90deg,var(--cyan),#8800ff,var(--purple));background-size:200% 100%;border-radius:4px;transition:width 0.9s cubic-bezier(0.4,0,0.2,1);animation:xpShimmer 2.5s linear infinite;box-shadow:0 0 10px var(--cyan-glow);}
 @keyframes xpShimmer{0%{background-position:0% 0%;}100%{background-position:200% 0%;}}
 .xp-num{font-family:'Orbitron',monospace;font-size:12px;color:#fff;white-space:nowrap;font-weight:700;}
+/* Glossario */
+.gloss{border:2px solid var(--cyan);border-radius:var(--radius);background:rgba(6,13,30,0.72);margin-bottom:20px;}
+.gloss summary{cursor:pointer;padding:16px 20px;font-family:'Orbitron',monospace;font-weight:700;font-size:15px;letter-spacing:2px;color:#fff;}
+.gloss summary small{display:block;font-family:'Rajdhani',sans-serif;font-weight:500;font-size:15px;letter-spacing:0;color:var(--text-dim);margin-top:4px;}
+.gloss-in{padding:0 20px 18px;}
+.gloss-in input{width:100%;padding:11px 14px;font:500 17px 'Rajdhani',sans-serif;color:#fff;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:10px;}
+.gloss-in table{width:100%;border-collapse:collapse;font-size:17px;line-height:1.35;}
+.gloss-in th,.gloss-in td{text-align:left;vertical-align:top;padding:9px 8px;border-bottom:1px solid rgba(255,255,255,0.13);}
+.gloss-in th{color:var(--text-dim);font-size:14px;}
+.gloss-in td:first-child{font-weight:700;color:var(--cyan);width:27%;}
+.gloss-in td:last-child{width:30%;}
+.gloss-in tr.g td{color:#fff;font-size:18px;font-weight:700;padding-top:20px;width:auto;}
+.gloss-in button{margin-top:14px;}
+@media(max-width:560px){.gloss-in{padding:0 10px 14px;}.gloss-in table{font-size:15.5px;}.gloss-in th,.gloss-in td{padding:8px 5px;}}
 .sections-list{display:flex;flex-direction:column;gap:9px;}
 .section-card{border-radius:var(--radius);padding:16px 20px;display:flex;align-items:center;gap:14px;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);position:relative;overflow:hidden;border:2px solid;}
 .section-card::after{content:'';position:absolute;top:0;left:0;right:0;height:42%;background:linear-gradient(180deg,rgba(255,255,255,0.07) 0%,transparent 100%);pointer-events:none;border-radius:10px 10px 0 0;}
@@ -181,6 +195,14 @@ header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;ba
     <span class="legend-chip legend-2">LV2 · definizione → parola</span>
     <span class="legend-chip legend-3">LV3 · frase con gap</span>
   </div>
+  <details class="gloss" id="gloss">
+    <summary>📖 GLOSSARIO<small>Tutte le parole della Unit 6: leggilo prima di fare gli esercizi.</small></summary>
+    <div class="gloss-in">
+      <input type="text" id="glossSearch" placeholder="Cerca una parola in inglese o in italiano…" aria-label="Cerca nel glossario" oninput="renderGloss()">
+      <table><thead><tr><th>Word</th><th>Meaning</th><th>Italiano</th></tr></thead><tbody id="glossBody"></tbody></table>
+      <button class="btn-save" onclick="downloadGloss()">⬇ SCARICA IL GLOSSARIO (WORD)</button>
+    </div>
+  </details>
   <div class="xp-panel">
     <div class="xp-label">XP</div>
     <div class="xp-track"><div class="xp-fill" id="overallBar" style="width:0%"></div></div>
@@ -227,6 +249,102 @@ header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;ba
   </div>
 </div>
 <script>
+// GLOSSARIO: [gruppo, [parola, significato, italiano]]
+const GLOSSARY=[
+ ["Generi di film",[
+  ["action / adventure film", "a film with fights, races and a lot of danger", "film d'azione / d'avventura"],
+  ["animated film", "a film made with drawings or computer pictures, not real actors", "film d'animazione"],
+  ["biopic", "it shows what happened in the life of a famous man or woman", "film biografico"],
+  ["comedy", "a film that wants to make people laugh", "commedia"],
+  ["drama", "a serious story about people and their feelings", "film drammatico"],
+  ["fantasy film", "a film with magic, dragons and places that don't exist", "film fantasy"],
+  ["historical film", "a film set many years ago", "film storico"],
+  ["horror film", "a film that makes you afraid", "film dell'orrore"],
+  ["musical", "a film or a play with songs and dances", "musical"],
+  ["romantic comedy (rom com)", "a love story that is also funny", "commedia romantica"],
+  ["science fiction film (sci-fi)", "a film about the future, space, robots or aliens", "film di fantascienza"],
+  ["superhero film", "a film about heroes like Batman or Wonder Woman", "film di supereroi"],
+  ["thriller", "an exciting story, often about a crime", "thriller"],
+  ["war film", "a film about a war", "film di guerra"]]],
+ ["Le persone e i ruoli",[
+  ["cast", "the actors of a film, all together", "cast, gli attori del film"],
+  ["character", "a person in a story", "personaggio"],
+  ["costumes", "special clothes for a film or a play", "costumi"],
+  ["director", "the person who makes a film and guides the actors", "regista"],
+  ["extra", "someone who is in a scene but has no lines", "comparsa"],
+  ["hero / heroine", "the good and brave man / woman in a story", "eroe / eroina"],
+  ["leading role", "the part of the main character", "ruolo principale, da protagonista"],
+  ["make-up", "colours that you put on your face", "trucco"],
+  ["star", "a very famous actor or singer; to star = to have a main part in a film", "stella del cinema; to star = essere protagonista"],
+  ["stuntman / stuntwoman", "he / she does the dangerous scenes in the place of the actor", "cascatore / cascatrice, controfigura"]]],
+ ["La storia e la produzione",[
+  ["based on", "that comes from a book or a true story", "basato su, tratto da"],
+  ["box office", "the place where you buy tickets; the money that a film makes", "botteghino, incassi"],
+  ["CGI", "pictures made with a computer (computer-generated imagery)", "immagini create al computer"],
+  ["to film / to shoot", "to make a film with a camera (shoot – shot – shot)", "girare un film"],
+  ["plot", "what happens in a story", "trama"],
+  ["scene", "one short part of a film, in one place", "scena"],
+  ["script", "the page with the words of the actors", "sceneggiatura, copione"],
+  ["sequel", "a film that continues the story of another film", "seguito"],
+  ["set in", "that happens in a place or in a period", "ambientato in / a"],
+  ["soundtrack", "the songs and the music that you hear in a film", "colonna sonora"],
+  ["stunts", "dangerous actions, like jumping from a car", "acrobazie, scene pericolose"],
+  ["visual effects", "images that are added to the film after the filming", "effetti visivi, effetti speciali"]]],
+ ["Aggettivi per parlare di un film",[
+  ["all right", "quite good, but not fantastic", "niente male, abbastanza buono"],
+  ["awful", "very, very bad", "terribile, pessimo"],
+  ["boring", "not interesting at all", "noioso"],
+  ["complicated", "not easy to understand", "complicato"],
+  ["disappointing", "not as good as you hoped", "deludente"],
+  ["entertaining", "that you enjoy watching", "divertente, piacevole"],
+  ["exciting", "that makes you feel full of energy and never bored", "emozionante, entusiasmante"],
+  ["fantastic", "very, very good", "fantastico"],
+  ["frightening / scary", "that makes you feel afraid", "spaventoso, che fa paura"],
+  ["funny", "that makes you laugh", "divertente, buffo"],
+  ["gripping", "so exciting that you can't stop watching", "avvincente"],
+  ["hilarious", "extremely funny", "esilarante"],
+  ["incredible", "so good or so strange that you can't believe it", "incredibile"],
+  ["interesting", "that you want to know more about", "interessante"],
+  ["predictable", "with no surprises", "prevedibile, scontato"],
+  ["sad", "that makes you want to cry", "triste"],
+  ["slow", "when not much happens", "lento"],
+  ["stupid", "silly, not intelligent", "stupido, sciocco"],
+  ["violent", "with fights and people who hurt other people", "violento"]]],
+ ["Fare proposte e rispondere",[
+  ["What's on?", "What films can we see today?", "Che cosa danno (al cinema)?"],
+  ["Would you like to …?", "to invite someone (+ base form)", "Ti va di …? Vorresti …?"],
+  ["What about …? / How about …?", "to suggest something (+ -ing)", "Che ne dici di …?"],
+  ["Shall we …?", "to suggest something (+ base form)", "Andiamo …? Facciamo …?"],
+  ["Why don't we …?", "to suggest something (+ base form)", "Perché non …?"],
+  ["Let's …", "to suggest something (+ base form)", "Andiamo … / Facciamo …"],
+  ["I'd rather …", "I prefer to do this (+ base form)", "Preferirei …"],
+  ["I'd prefer to …", "I want this more than the other thing (+ base form)", "Preferirei …"],
+  ["I'm not really into …", "I don't like it very much", "… non mi piace molto"],
+  ["Yes, I'd love to.", "Yes, I want to come!", "Sì, volentieri!"],
+  ["No, sorry, I can't.", "I'm not free", "No, mi dispiace, non posso."],
+  ["That's good for me.", "That day or time is OK", "Per me va bene."],
+  ["I can't wait!", "I'm very happy because it will happen soon", "Non vedo l'ora!"],
+  ["See you there!", "We'll meet in that place", "Ci vediamo lì!"]]],
+ ["Espressioni per una recensione",[
+  ["to break all records", "to do better than everyone before (break – broke – broken)", "battere tutti i record"],
+  ["groundbreaking", "completely new and different", "rivoluzionario, innovativo"],
+  ["on point", "just right, perfect", "perfetto, azzeccato"],
+  ["to challenge stereotypes", "to show that a common idea about people is wrong", "sfidare gli stereotipi"],
+  ["there's no doubt that …", "it is certain that …", "non c'è dubbio che …"],
+  ["the best thing about … is …", "what I like most in it", "la cosa migliore di … è …"],
+  ["I disagree", "I don't have the same opinion", "non sono d'accordo"]]]
+];
+function renderGloss(){
+  const q=document.getElementById('glossSearch').value.trim().toLowerCase();let h='';
+  GLOSSARY.forEach(([g,l])=>{const m=l.filter(w=>!q||(w[0]+' '+w[2]).toLowerCase().includes(q));
+    if(m.length)h+=`<tr class="g"><td colspan="3">${g}</td></tr>`+m.map(w=>`<tr><td lang="en">${w[0]}</td><td lang="en">${w[1]}</td><td>${w[2]}</td></tr>`).join('');});
+  document.getElementById('glossBody').innerHTML=h||'<tr><td colspan="3">Nessuna parola trovata.</td></tr>';
+}
+function downloadGloss(){
+  const h='<html><head><meta charset="utf-8"></head><body style="font-family:Arial"><h1>Unit 6 – Glossary</h1>'+GLOSSARY.map(([g,l])=>`<h2>${g}</h2><table border="1" cellpadding="5" style="border-collapse:collapse;width:100%">`+l.map(w=>`<tr><td width="27%"><b>${w[0]}</b></td><td width="43%">${w[1]}</td><td width="30%">${w[2]}</td></tr>`).join('')+'</table>').join('')+'</body></html>';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/msword'}));a.download='glossario-unit6.doc';document.body.appendChild(a);a.click();a.remove();
+}
+renderGloss();
 const SK='gq_lessico_u6_v2_s',EK='gq_lessico_u6_v2_e';
 let state={},errorMap={};
 
